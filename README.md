@@ -6,7 +6,7 @@ Web Scraping Automation for Regulatory Jobs and DB ingestion
 - Add the scraper python code inside the `scraper` directory
 
 # Build
-`docker run -t insurance-regulatory-jobs .`
+`docker build -t insurance-regulatory-jobs .`
 
 # Run
 `docker run insurance-regulatory-jobs example_1`
