@@ -7,6 +7,7 @@ import datetime
 from dateutil.relativedelta import relativedelta
 from dotenv import load_dotenv
 import os
+from utils.slack import Slack
 from utils.quote_data_verify import (
     quote_data_verify,
     application_status_verify,
@@ -67,8 +68,13 @@ async def scrap_data():
         )
 
         # Open the first report and set the date range
-        driver.find_element(
-            By.XPATH, "/html/body/div/form/div[5]/table/tbody/tr/td[2]/dl[1]/dd[2]/a"
+        WebDriverWait(driver, 10).until(
+            EC.presence_of_element_located(
+                (
+                    By.XPATH,
+                    "/html/body/div/form/div[5]/table/tbody/tr/td[2]/dl[1]/dd[2]/a",
+                )
+            )
         ).click()
 
         # Get current date and one month ago for the date range
@@ -120,12 +126,6 @@ async def scrap_data():
                 quote_number = row_data.get("Quote", "").strip()
                 if account_number:
                     await quote_data_verify(quote_number, account_number)
-                    print(
-                        "------>Run the query here",
-                        type(account_number),
-                        "---->",
-                        type(quote_number),
-                    )
                 table_data.append(row_data)
 
         print(f"Extracted {len(table_data)} rows of data.")
@@ -146,8 +146,13 @@ async def scrap_data():
             )
         )
 
-        driver.find_element(
-            By.XPATH, "/html/body/div/form/div[5]/table/tbody/tr/td[2]/dl[1]/dd[1]/a"
+        WebDriverWait(driver, 10).until(
+            EC.element_to_be_clickable(
+                (
+                    By.XPATH,
+                    "/html/body/div/form/div[5]/table/tbody/tr/td[2]/dl[1]/dd[1]/a",
+                )
+            )
         ).click()
 
         # Reapply the date range and submit for the second report
@@ -185,7 +190,6 @@ async def scrap_data():
                         cell_text = cell.text.strip()
                         if "As of Now:" in cell_text:
                             account_status = cell_text.split("As of Now:")[1].strip()
-                            print("Run the query:", account_status)
                             await application_status_verify(
                                 quote_number, account_status
                             )
@@ -194,6 +198,13 @@ async def scrap_data():
         print("Extracted Data:", table_data)
 
     except Exception as e:
+        # add slack here if script fails.
+        slack_util = Slack()
+        slack_message = (
+            f"Error While running RPA: An error occurred during the script execution:\n"
+            f"Error: {str(e)}\n"
+        )
+        slack_util.send_message(slack_message, "#rpa-job-alert")
         print(f"An error occurred: {e}")
 
     finally:
