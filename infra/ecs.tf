@@ -16,6 +16,10 @@ module "ecs_cluster" {
   #  tags = local.tags
 }
 
+
+output "ins_reg_jobs_ecs_cluster_arn" {
+  value = module.ecs_cluster.arn
+}
 # output "ecs_cluster_name" {
 #   value = module.insurance_regulatory_jobs_container.container_definition
 # }

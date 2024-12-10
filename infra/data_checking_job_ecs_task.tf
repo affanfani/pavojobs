@@ -24,8 +24,7 @@ module "data_checking_job_container" {
     }
   }
 
-  # For python applications, we typically don't need root filesystem access         
-  readonly_root_filesystem = true
+  readonly_root_filesystem = false
 
   # Set a memory reservation to help with container placement                       
   memory_reservation = 512

@@ -17,6 +17,7 @@ from utils.quote_data_verify import (
 
 
 async def scrap_data():
+    print("Statring RPA...")
     # Get environment from env variable, default to 'dev'
     environment = os.getenv("ENVIRONMENT", "dev")
     
