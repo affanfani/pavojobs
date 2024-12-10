@@ -1,0 +1,12 @@
+**/__pycache__
+.env
+.env.*
+venv/
+json/
+.github/
+.vscode/
+new_agency.pdf
+tmp
+tmp/
+Pipfile
+.DS_Store
