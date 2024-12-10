@@ -77,3 +77,57 @@ resource "aws_iam_policy" "task_policy" {
 }
 
 data "aws_caller_identity" "current" {}
+
+resource "aws_iam_policy" "eventbridge_ecs_policy" {
+  name = "ins-reg-jobs-eventbridge-policy-${random_id.random_id.hex}"
+  
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect = "Allow"
+        Action = [
+          "ecs:RunTask"
+        ]
+        Resource = [
+          "arn:aws:ecs:*:318108814388:task-definition/dev-insurance-regulatory-jobs:*",
+          "arn:aws:ecs:*:318108814388:task-definition/dev-insurance-regulatory-jobs"
+        ]
+        Condition = {
+          ArnLike = {
+            "ecs:cluster": "arn:aws:ecs:*:318108814388:cluster/dev-insurance-regulatory-jobs-cluster"
+          }
+        }
+      },
+      {
+        Effect = "Allow"
+        Action = "iam:PassRole"
+        Resource = ["*"]
+        Condition = {
+          StringLike = {
+            "iam:PassedToService": "ecs-tasks.amazonaws.com"
+          }
+        }
+      }
+    ]
+  })
+}
+
+module "eventbridge_ecs_role" {
+  source  = "terraform-aws-modules/iam/aws//modules/iam-assumable-role"
+  version = "~> 4.5"
+
+  trusted_role_services = [
+    "events.amazonaws.com"
+  ]
+
+  role_requires_mfa       = false
+  create_role             = true
+  create_instance_profile = true
+
+  role_name = "ins-reg-jobs-eventbridge-role-${random_id.random_id.hex}"
+
+  custom_role_policy_arns = [
+    aws_iam_policy.eventbridge_ecs_policy.arn
+  ]
+}

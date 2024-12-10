@@ -16,9 +16,9 @@ module "ecs_cluster" {
   #  tags = local.tags
 }
 
-output "ecs_cluster_name" {
-  value = module.insurance_regulatory_jobs_container.container_definition
-}
+# output "ecs_cluster_name" {
+#   value = module.insurance_regulatory_jobs_container.container_definition
+# }
 
 module "insurance_regulatory_jobs_container" {
   source  = "terraform-aws-modules/ecs/aws//modules/container-definition"
@@ -29,6 +29,8 @@ module "insurance_regulatory_jobs_container" {
   memory    = 1024
   essential = true
   image     = "${module.ins_reg_jobs_ecr.repository_url}:latest"
+
+  command = ["example_1"]
 
   # Since this appears to be a job/task rather than a service, 
   # we do not need port mappings
