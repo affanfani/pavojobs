@@ -10,3 +10,5 @@ tmp
 tmp/
 Pipfile
 .DS_Store
+infra/.terraform
+infra/.terraform.lock.hcl
