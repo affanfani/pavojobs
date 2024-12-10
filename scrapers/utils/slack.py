@@ -3,22 +3,26 @@ import time
 from slack_sdk import WebClient
 from slack_sdk.errors import SlackApiError
 from dotenv import load_dotenv
+from .ssm_parameter import get_ssm_parameter_value
 
 
 class Slack:
     def __init__(self):
-        load_dotenv()
-        self.client = WebClient(token=os.getenv("SLACK_TOKEN"))
+        # Try to get from SSM first, fallback to .env
+        try:
+            self.slack_token = get_ssm_parameter_value("/your-app/slack/token")
+            self.env = get_ssm_parameter_value("/your-app/environment")
+        except Exception:
+            # Fallback to .env for local development
+            load_dotenv()
+            self.slack_token = os.getenv("SLACK_TOKEN")
+            self.env = os.getenv("ENV", "local")
+
+        self.client = WebClient(token=self.slack_token)
 
     def send_message(self, message: str, channel: str = "#phoenix-prod-errors"):
-        # check if ENV is set to LOCAL or DEV
-        env = os.getenv("ENV")
-        print(f"ENV: {env}")
-        if env is None:
-            print("Warning: ENV variable not set. Assuming default value LOCAL.")
-            env = "local"
-
-        if env.lower() in ["local", "dev"]:
+        print(f"ENV: {self.env}")
+        if self.env.lower() in ["local", "dev"]:
             print(f"{time.time()} Message would be sent: {message}")
         else:
             try:

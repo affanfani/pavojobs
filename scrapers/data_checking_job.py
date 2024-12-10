@@ -7,6 +7,8 @@ import datetime
 from dateutil.relativedelta import relativedelta
 from dotenv import load_dotenv
 import os
+from utils.ssm_parameter import get_ssm_parameter_value
+
 from utils.slack import Slack
 from utils.quote_data_verify import (
     quote_data_verify,
@@ -15,17 +17,21 @@ from utils.quote_data_verify import (
 
 
 async def scrap_data():
-    # Load environment variables from .env file
-    load_dotenv()
-
-    # Fetch environment variables
-    url = os.getenv("URL")
-    username = os.getenv("USERNAME")
-    password = os.getenv("PASSWORD")
+    # Try to get parameters from SSM first, fallback to .env
+    try:
+        url = get_ssm_parameter_value("/your-app/scraper/url")
+        username = get_ssm_parameter_value("/your-app/scraper/username")
+        password = get_ssm_parameter_value("/your-app/scraper/password")
+    except Exception:
+        # Fallback to .env for local development
+        load_dotenv()
+        url = os.getenv("URL")
+        username = os.getenv("USERNAME")
+        password = os.getenv("PASSWORD")
 
     # Ensure variables are set
     if not url or not username or not password:
-        raise ValueError("Missing URL, USERNAME, or PASSWORD environment variable.")
+        raise ValueError("Missing URL, USERNAME, or PASSWORD. Check SSM parameters or environment variables.")
 
     # Initialize WebDriver with options
     options = webdriver.ChromeOptions()
