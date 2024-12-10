@@ -17,11 +17,15 @@ from utils.quote_data_verify import (
 
 
 async def scrap_data():
+    # Get environment from env variable, default to 'dev'
+    environment = os.getenv("ENVIRONMENT", "dev")
+    
     # Try to get parameters from SSM first, fallback to .env
     try:
-        url = get_ssm_parameter_value("/your-app/scraper/url")
-        username = get_ssm_parameter_value("/your-app/scraper/username")
-        password = get_ssm_parameter_value("/your-app/scraper/password")
+        base_path = f"/{environment}/insurance_regulatory_jobs/scraper"
+        url = get_ssm_parameter_value(f"{base_path}/url")
+        username = get_ssm_parameter_value(f"{base_path}/username")
+        password = get_ssm_parameter_value(f"{base_path}/password")
     except Exception:
         # Fallback to .env for local development
         load_dotenv()

@@ -1,6 +1,2 @@
-locals {
 
-tags = {
-  Name = "MyInstance",
-}
-}
+

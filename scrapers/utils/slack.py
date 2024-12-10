@@ -8,10 +8,14 @@ from .ssm_parameter import get_ssm_parameter_value
 
 class Slack:
     def __init__(self):
+        # Get environment from env variable, default to 'dev'
+        environment = os.getenv("ENVIRONMENT", "dev")
+        
         # Try to get from SSM first, fallback to .env
         try:
-            self.slack_token = get_ssm_parameter_value("/your-app/slack/token")
-            self.env = get_ssm_parameter_value("/your-app/environment")
+            base_path = f"/{environment}/insurance_regulatory_jobs/slack"
+            self.slack_token = get_ssm_parameter_value(f"{base_path}/token")
+            self.env = environment
         except Exception:
             # Fallback to .env for local development
             load_dotenv()

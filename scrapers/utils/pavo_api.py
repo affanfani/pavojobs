@@ -5,10 +5,14 @@ from .ssm_parameter import get_ssm_parameter_value
 
 class PavoAPI:
     def __init__(self):
+        # Get environment from env variable, default to 'dev'
+        environment = os.getenv("ENVIRONMENT", "dev")
+        
         # Try to get from SSM first, fallback to env vars
         try:
-            self.api_url = get_ssm_parameter_value("/your-app/pavo/api-url")
-            self.api_token = get_ssm_parameter_value("/your-app/pavo/api-token")
+            base_path = f"/{environment}/insurance_regulatory_jobs/pavo"
+            self.api_url = get_ssm_parameter_value(f"{base_path}/api-url")
+            self.api_token = get_ssm_parameter_value(f"{base_path}/api-token")
         except Exception:
             # Fallback to environment variables
             self.api_url = os.environ.get("PAVO_API_URL")
