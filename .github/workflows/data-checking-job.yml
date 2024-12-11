@@ -41,6 +41,6 @@ jobs:
             --cluster dev-insurance-regulatory-jobs-cluster \
             --task-definition dev-data-checking-job \
             --launch-type FARGATE \
-            --network-configuration "awsvpcConfiguration={subnets=${{ env.DEV_PRIVATE_SUBNETS }},securityGroups=[${{ env.DEV_SG_ID }}],assignPublicIp=DISABLED}" \
-            --region us-east-1
+            --network-configuration "awsvpcConfiguration={subnets=[${{ env.DEV_PRIVATE_SUBNETS }}],securityGroups=[${{ env.DEV_SG_ID }}],assignPublicIp=DISABLED}" \
+            --region us-east-1 \
             --output text
