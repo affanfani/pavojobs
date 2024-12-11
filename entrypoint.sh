@@ -1,5 +1,9 @@
 #!/bin/bash
 
+# Start Xvfb
+Xvfb :99 -screen 0 1920x1080x24 > /dev/null 2>&1 &
+export DISPLAY=:99
+
 # Check if a parameter was provided
 if [ -z "$1" ]; then
   echo "Error: No scraper specified. Please provide the name of the scraper script."

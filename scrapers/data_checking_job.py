@@ -47,6 +47,9 @@ async def scrap_data():
     options.add_argument("no-sandbox")
     options.add_argument("headless")
     options.add_argument("disable-gpu")
+    options.add_argument("disable-dev-shm-usage")
+    options.add_argument("window-size=1920,1080")
+    options.add_argument("start-maximized")
     driver = webdriver.Chrome(options=options)
 
     try:
@@ -213,14 +216,33 @@ async def scrap_data():
         print("Extracted Data:", table_data)
 
     except Exception as e:
-        # add slack here if script fails.
+        try:
+            page_source = driver.page_source
+            current_url = driver.current_url
+            print(f"Error occurred at URL: {current_url}")
+            print("Page source at time of error:", page_source[:500])  # First 500 chars
+        except:
+            print("Could not get page details")
+        # Get more detailed error information
+        error_details = {
+            'error_type': type(e).__name__,
+            'error_message': str(e),
+            'error_location': 'Unknown'
+        }
+        
+        # If it's a Selenium exception, try to get more context
+        if hasattr(e, 'msg'):
+            error_details['error_message'] = e.msg
+        
         slack_util = Slack()
         slack_message = (
-            f"Error While running RPA: An error occurred during the script execution:\n"
-            f"Error: {str(e)}\n"
+            f"Error While running RPA:\n"
+            f"Type: {error_details['error_type']}\n"
+            f"Message: {error_details['error_message']}\n"
+            f"Location: {error_details['error_location']}\n"
         )
         slack_util.send_message(slack_message, "#rpa-job-alert")
-        print(f"An error occurred: {e}")
+        print(f"Detailed error: {error_details}")
 
     finally:
         driver.quit()
