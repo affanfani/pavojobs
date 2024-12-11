@@ -6,7 +6,6 @@ on:
   pull_request:
     branches: [ "main" ]
 
-
 env:
   AWS_REGION: us-east-1
 
@@ -15,11 +14,8 @@ permissions:
   id-token: write
       
 jobs:
-
   build:
-
     runs-on: ubuntu-latest
-
     steps:
     - uses: actions/checkout@v4
     
@@ -60,43 +56,48 @@ jobs:
           aws --version
         fi
 
-    - name: Configure AWS Credentials (Staging)                                    
-      if: github.ref == 'refs/heads/develop'                                       
-      uses: aws-actions/configure-aws-credentials@v2                               
-      with:                                                                        
-        role-to-assume: "arn:aws:iam::318108814388:role/github-actions-b17479cea1" 
-        aws-region: us-east-1                                                      
+  deploy-staging:
+    needs: build
+    if: github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    env:
+      ECR_REGISTRY: 318108814388.dkr.ecr.us-east-1.amazonaws.com
+      ECR_REPOSITORY: dev-ins-regulatory-jobs-ecr-repository
+    steps:
+    - name: Configure AWS Credentials
+      uses: aws-actions/configure-aws-credentials@v2
+      with:
+        role-to-assume: "arn:aws:iam::318108814388:role/github-actions-b17479cea1"
+        aws-region: ${{ env.AWS_REGION }}
 
     - name: Login to Amazon ECR
-      if: github.ref == 'refs/heads/develop'
-      run: aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin 318108814388.dkr.ecr.us-east-1.amazonaws.com
+      run: aws ecr get-login-password --region ${{ env.AWS_REGION }} | docker login --username AWS --password-stdin ${{ env.ECR_REGISTRY }}
 
-    - name: Tag Docker image
-      if: github.ref == 'refs/heads/develop'
-      run: docker tag dev-ins-regulatory-jobs-ecr-repository:latest 318108814388.dkr.ecr.us-east-1.amazonaws.com/dev-ins-regulatory-jobs-ecr-repository:latest
+    - name: Tag and Push to Amazon ECR
+      run: |
+        docker tag ${{ env.ECR_REPOSITORY }}:latest ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:latest
+        docker push ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:latest
 
-    - name: Push to Amazon ECR
-      if: github.ref == 'refs/heads/develop'
-      run: docker push 318108814388.dkr.ecr.us-east-1.amazonaws.com/dev-ins-regulatory-jobs-ecr-repository:latest
-
-
-    - name: Configure AWS Credentials (Production)
-      if: github.ref == 'refs/heads/main'
+  deploy-production:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      ECR_REGISTRY: 090120836790.dkr.ecr.us-east-1.amazonaws.com
+      ECR_REPOSITORY: dev-ins-regulatory-jobs-ecr-repository
+    steps:
+    - name: Configure AWS Credentials
       uses: aws-actions/configure-aws-credentials@v4
       with:
         role-to-assume: "arn:aws:iam::090120836790:role/github-actions-c6ac22180f"
-        aws-region: us-east-1
+        aws-region: ${{ env.AWS_REGION }}
 
     - name: Login to Amazon ECR
-      if: github.ref == 'refs/heads/main'
-      run: aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin 090120836790.dkr.ecr.us-east-1.amazonaws.com
+      run: aws ecr get-login-password --region ${{ env.AWS_REGION }} | docker login --username AWS --password-stdin ${{ env.ECR_REGISTRY }}
 
-    - name: Tag Docker image
-      if: github.ref == 'refs/heads/main'
-      run: docker tag dev-ins-regulatory-jobs-ecr-repository:latest 090120836790.dkr.ecr.us-east-1.amazonaws.com/dev-ins-regulatory-jobs-ecr-repository:latest
-
-    - name: Push to Amazon ECR
-      if: github.ref == 'refs/heads/main'
-      run: docker push 090120836790.dkr.ecr.us-east-1.amazonaws.com/dev-ins-regulatory-jobs-ecr-repository:latest 
+    - name: Tag and Push to Amazon ECR
+      run: |
+        docker tag ${{ env.ECR_REPOSITORY }}:latest ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:latest
+        docker push ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:latest
 
     
