@@ -18,10 +18,6 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      ECR_REPOSITORY: dev-ins-regulatory-jobs-ecr-repository
-    outputs:
-      image_tag: ${{ steps.build_image.outputs.image_tag }}
     steps:
     - uses: actions/checkout@v4
     
@@ -37,24 +33,11 @@ jobs:
           ${{ runner.os }}-buildx-
 
     - name: Build and Save Docker image
-<<<<<<< HEAD
-      id: build_image
-=======
->>>>>>> 387ad83f7ecece275a579ae15da8954ba8d2f487
       uses: docker/build-push-action@v5
       with:
         context: .
         outputs: type=docker,dest=/tmp/docker-image.tar
         tags: |
-<<<<<<< HEAD
-          ${{ env.ECR_REPOSITORY }}:latest
-          local/${{ env.ECR_REPOSITORY }}:latest
-        cache-from: type=local,src=/tmp/.buildx-cache
-        cache-to: type=local,dest=/tmp/.buildx-cache-new,mode=max
-
-    - name: Debug - List Docker images
-      run: docker images
-=======
           ${{ env.DEV_ECR_REPOSITORY }}:latest
           ${{ env.PROD_ECR_REPOSITORY }}:latest
         cache-from: type=local,src=/tmp/.buildx-cache
@@ -65,22 +48,12 @@ jobs:
       with:
         name: docker-image
         path: /tmp/docker-image.tar
->>>>>>> 387ad83f7ecece275a579ae15da8954ba8d2f487
 
     - name: Move cache
       run: |
         rm -rf /tmp/.buildx-cache
         mv /tmp/.buildx-cache-new /tmp/.buildx-cache
 
-<<<<<<< HEAD
-    - name: Upload artifact
-      uses: actions/upload-artifact@v3
-      with:
-        name: docker-image
-        path: /tmp/docker-image.tar
-
-=======
->>>>>>> 387ad83f7ecece275a579ae15da8954ba8d2f487
   deploy-staging:
     needs: build
     if: github.ref == 'refs/heads/develop'
@@ -110,19 +83,8 @@ jobs:
 
     - name: Tag and Push to Amazon ECR
       run: |
-<<<<<<< HEAD
-        # Debug: print current state
-        echo "Available Docker images:"
-        docker images
-        echo "Tagging image from ${{ env.ECR_REPOSITORY }}:latest to ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:latest"
-        
-        # Tag and push
-        docker tag local/${{ env.ECR_REPOSITORY }}:latest ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:latest
-        docker push ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:latest
-=======
         docker tag ${{ env.DEV_ECR_REPOSITORY }}:latest ${{ env.ECR_REGISTRY }}/${{ env.DEV_ECR_REPOSITORY }}:latest
         docker push ${{ env.ECR_REGISTRY }}/${{ env.DEV_ECR_REPOSITORY }}:latest
->>>>>>> 387ad83f7ecece275a579ae15da8954ba8d2f487
 
   deploy-production:
     needs: build
@@ -153,18 +115,7 @@ jobs:
 
     - name: Tag and Push to Amazon ECR
       run: |
-<<<<<<< HEAD
-        # Debug: print current state
-        echo "Available Docker images:"
-        docker images
-        echo "Tagging image from ${{ env.ECR_REPOSITORY }}:latest to ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:latest"
-        
-        # Tag and push
-        docker tag local/${{ env.ECR_REPOSITORY }}:latest ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:latest
-        docker push ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:latest
-=======
         docker tag ${{ env.PROD_ECR_REPOSITORY }}:latest ${{ env.ECR_REGISTRY }}/${{ env.PROD_ECR_REPOSITORY }}:latest
         docker push ${{ env.ECR_REGISTRY }}/${{ env.PROD_ECR_REPOSITORY }}:latest
->>>>>>> 387ad83f7ecece275a579ae15da8954ba8d2f487
 
     
