@@ -16,6 +16,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      image_tag: ${{ steps.build_image.outputs.image_tag }}
     steps:
     - uses: actions/checkout@v4
     
@@ -30,31 +32,31 @@ jobs:
         restore-keys: |
           ${{ runner.os }}-buildx-
 
-    - name: Build the Docker image
+    - name: Build and Save Docker image
+      id: build_image
       uses: docker/build-push-action@v5
       with:
         context: .
-        load: true
-        tags: dev-ins-regulatory-jobs-ecr-repository:latest
+        outputs: type=docker,dest=/tmp/docker-image.tar
+        tags: |
+          ${{ env.ECR_REPOSITORY }}:latest
+          local/${{ env.ECR_REPOSITORY }}:latest
         cache-from: type=local,src=/tmp/.buildx-cache
         cache-to: type=local,dest=/tmp/.buildx-cache-new,mode=max
+
+    - name: Debug - List Docker images
+      run: docker images
 
     - name: Move cache
       run: |
         rm -rf /tmp/.buildx-cache
         mv /tmp/.buildx-cache-new /tmp/.buildx-cache
 
-    - name: Install AWS CLI
-      run: |
-        if ! command -v aws &> /dev/null; then
-          echo "AWS CLI not found. Installing..."
-          curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
-          unzip awscliv2.zip
-          sudo ./aws/install
-        else
-          echo "AWS CLI is already installed"
-          aws --version
-        fi
+    - name: Upload artifact
+      uses: actions/upload-artifact@v3
+      with:
+        name: docker-image
+        path: /tmp/docker-image.tar
 
   deploy-staging:
     needs: build
@@ -64,6 +66,17 @@ jobs:
       ECR_REGISTRY: 318108814388.dkr.ecr.us-east-1.amazonaws.com
       ECR_REPOSITORY: dev-ins-regulatory-jobs-ecr-repository
     steps:
+    - name: Download artifact
+      uses: actions/download-artifact@v3
+      with:
+        name: docker-image
+        path: /tmp
+
+    - name: Load Docker image
+      run: |
+        docker load --input /tmp/docker-image.tar
+        docker images  # Debug: list available images
+
     - name: Configure AWS Credentials
       uses: aws-actions/configure-aws-credentials@v2
       with:
@@ -75,7 +88,13 @@ jobs:
 
     - name: Tag and Push to Amazon ECR
       run: |
-        docker tag ${{ env.ECR_REPOSITORY }}:latest ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:latest
+        # Debug: print current state
+        echo "Available Docker images:"
+        docker images
+        echo "Tagging image from ${{ env.ECR_REPOSITORY }}:latest to ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:latest"
+        
+        # Tag and push
+        docker tag local/${{ env.ECR_REPOSITORY }}:latest ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:latest
         docker push ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:latest
 
   deploy-production:
@@ -86,6 +105,17 @@ jobs:
       ECR_REGISTRY: 090120836790.dkr.ecr.us-east-1.amazonaws.com
       ECR_REPOSITORY: dev-ins-regulatory-jobs-ecr-repository
     steps:
+    - name: Download artifact
+      uses: actions/download-artifact@v3
+      with:
+        name: docker-image
+        path: /tmp
+
+    - name: Load Docker image
+      run: |
+        docker load --input /tmp/docker-image.tar
+        docker images  # Debug: list available images
+
     - name: Configure AWS Credentials
       uses: aws-actions/configure-aws-credentials@v4
       with:
@@ -97,7 +127,13 @@ jobs:
 
     - name: Tag and Push to Amazon ECR
       run: |
-        docker tag ${{ env.ECR_REPOSITORY }}:latest ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:latest
+        # Debug: print current state
+        echo "Available Docker images:"
+        docker images
+        echo "Tagging image from ${{ env.ECR_REPOSITORY }}:latest to ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:latest"
+        
+        # Tag and push
+        docker tag local/${{ env.ECR_REPOSITORY }}:latest ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:latest
         docker push ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:latest
 
     
