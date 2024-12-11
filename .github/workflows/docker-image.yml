@@ -16,6 +16,8 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      ECR_REPOSITORY: dev-ins-regulatory-jobs-ecr-repository
     outputs:
       image_tag: ${{ steps.build_image.outputs.image_tag }}
     steps:
