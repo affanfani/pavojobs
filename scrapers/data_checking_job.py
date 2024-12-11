@@ -213,33 +213,36 @@ async def scrap_data():
         print("Extracted Data:", table_data)
 
     except Exception as e:
+        error_message = f"""
+🚨 *Data Checking Job Failed*
+*Error Type:* `{type(e).__name__}`
+*Error Message:* ```{str(e)}```
+"""
         try:
+            # Add context about where the error occurred
             page_source = driver.page_source
             current_url = driver.current_url
-            print(f"Error occurred at URL: {current_url}")
-            print("Page source at time of error:", page_source[:500])  # First 500 chars
-        except:
-            print("Could not get page details")
-        # Get more detailed error information
-        error_details = {
-            'error_type': type(e).__name__,
-            'error_message': str(e),
-            'error_location': 'Unknown'
-        }
+            error_message += f"\n*URL:* {current_url}"
+            
+            # Initialize and send Slack message
+            slack_util = Slack()
+            slack_util.send_message(error_message, "#rpa-job-alert")
+            
+        except Exception as slack_error:
+            print(f"Failed to send Slack notification: {slack_error}")
+            print(f"Original error: {error_message}")
         
-        # If it's a Selenium exception, try to get more context
-        if hasattr(e, 'msg'):
-            error_details['error_message'] = e.msg
-        
-        slack_util = Slack()
-        slack_message = (
-            f"Error While running RPA:\n"
-            f"Type: {error_details['error_type']}\n"
-            f"Message: {error_details['error_message']}\n"
-            f"Location: {error_details['error_location']}\n"
-        )
-        slack_util.send_message(slack_message, "#rpa-job-alert")
-        print(f"Detailed error: {error_details}")
+        # Re-raise the exception to ensure the task fails
+        raise
+
+    else:
+        # Send success notification
+        try:
+            slack_util = Slack()
+            success_message = "✅ *Data Checking Job Completed Successfully*"
+            slack_util.send_message(success_message, "#rpa-job-alert")
+        except Exception as slack_error:
+            print(f"Failed to send success notification: {slack_error}")
 
     finally:
         driver.quit()
