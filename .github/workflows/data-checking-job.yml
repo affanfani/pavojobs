@@ -19,6 +19,10 @@ jobs:
       DEV_IAM_ROLE: "arn:aws:iam::318108814388:role/github-actions-b17479cea1" 
       DEV_PRIVATE_SUBNETS: "subnet-0fa3743dac5ac8e42,subnet-0befc33505c31119b"
       DEV_SG_ID: "sg-09816aaada32aad1b"
+
+      PROD_IAM_ROLE: "arn:aws:iam::090120836790:role/github-actions-c6ac22180f"
+      PROD_PRIVATE_SUBNETS: "subnet-0fa3743dac5ac8e42,subnet-0befc33505c31119b"
+      PROD_SG_ID: "sg-09816aaada32aad1b"
     
     steps:
       - name: Install AWS CLI
@@ -29,18 +33,38 @@ jobs:
             sudo ./aws/install
           fi
 
-      - name: Configure AWS Credentials
+      - name: Configure AWS Credentials (Staging)
+        if: github.ref == 'refs/heads/develop'
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ env.DEV_IAM_ROLE }}
           aws-region: us-east-1
 
-      - name: Run ECS Task
+      - name: Run ECS Task (Staging)
+        if: github.ref == 'refs/heads/develop'
         run: |
           aws ecs run-task \
             --cluster dev-insurance-regulatory-jobs-cluster \
             --task-definition dev-data-checking-job \
             --launch-type FARGATE \
             --network-configuration "awsvpcConfiguration={subnets=[${{ env.DEV_PRIVATE_SUBNETS }}],securityGroups=[${{ env.DEV_SG_ID }}],assignPublicIp=DISABLED}" \
+            --region us-east-1 \
+            --output text
+
+      - name: Configure AWS Credentials (Production)
+        if: github.ref == 'refs/heads/main'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.PROD_IAM_ROLE }}
+          aws-region: us-east-1
+
+      - name: Run ECS Task (Production)
+        if: github.ref == 'refs/heads/main'
+        run: |
+          aws ecs run-task \
+            --cluster prod-insurance-regulatory-jobs-cluster \
+            --task-definition prod-data-checking-job \
+            --launch-type FARGATE \
+            --network-configuration "awsvpcConfiguration={subnets=[${{ env.PROD_PRIVATE_SUBNETS }}],securityGroups=[${{ env.PROD_SG_ID }}],assignPublicIp=DISABLED}" \
             --region us-east-1 \
             --output text
