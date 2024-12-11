@@ -21,8 +21,8 @@ jobs:
       DEV_SG_ID: "sg-09816aaada32aad1b"
 
       PROD_IAM_ROLE: "arn:aws:iam::090120836790:role/github-actions-c6ac22180f"
-      PROD_PRIVATE_SUBNETS: "subnet-0fa3743dac5ac8e42,subnet-0befc33505c31119b"
-      PROD_SG_ID: "sg-09816aaada32aad1b"
+      PROD_PRIVATE_SUBNETS: "subnet-045b9992abb872e90,subnet-0355d4ddd0cba30f6"
+      PROD_SG_ID: "sg-012dd62033b27d43c"
     
     steps:
       - name: Install AWS CLI
