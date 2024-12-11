@@ -17,7 +17,7 @@ jobs:
     environment: dev
     env:
       DEV_IAM_ROLE: "arn:aws:iam::318108814388:role/github-actions-b17479cea1" 
-      DEV_PRIVATE_SUBNETS: ["subnet-0fa3743dac5ac8e42", "subnet-0befc33505c31119b"]
+      DEV_PRIVATE_SUBNETS: "subnet-0fa3743dac5ac8e42,subnet-0befc33505c31119b"
       DEV_SG_ID: "sg-09816aaada32aad1b"
     
     steps:
@@ -41,5 +41,6 @@ jobs:
             --cluster dev-insurance-regulatory-jobs-cluster \
             --task-definition dev-data-checking-job \
             --launch-type FARGATE \
-            --network-configuration "awsvpcConfiguration={subnets=${{ env.PRIVATE_SUBNET_LIST }},securityGroups=[${{ env.SG_ID }}],assignPublicIp=DISABLED}" \
+            --network-configuration "awsvpcConfiguration={subnets=${{ env.DEV_PRIVATE_SUBNETS }},securityGroups=[${{ env.DEV_SG_ID }}],assignPublicIp=DISABLED}" \
             --region us-east-1
+            --output text
