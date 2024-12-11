@@ -79,4 +79,24 @@ jobs:
       if: github.ref == 'refs/heads/develop'
       run: docker push 318108814388.dkr.ecr.us-east-1.amazonaws.com/dev-ins-regulatory-jobs-ecr-repository:latest
 
+
+    - name: Configure AWS Credentials (Production)
+      if: github.ref == 'refs/heads/main'
+      uses: aws-actions/configure-aws-credentials@v4
+      with:
+        role-to-assume: "arn:aws:iam::090120836790:role/github-actions-c6ac22180f"
+        aws-region: us-east-1
+
+    - name: Login to Amazon ECR
+      if: github.ref == 'refs/heads/main'
+      run: aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin 090120836790.dkr.ecr.us-east-1.amazonaws.com
+
+    - name: Tag Docker image
+      if: github.ref == 'refs/heads/main'
+      run: docker tag dev-ins-regulatory-jobs-ecr-repository:latest 090120836790.dkr.ecr.us-east-1.amazonaws.com/dev-ins-regulatory-jobs-ecr-repository:latest
+
+    - name: Push to Amazon ECR
+      if: github.ref == 'refs/heads/main'
+      run: docker push 090120836790.dkr.ecr.us-east-1.amazonaws.com/dev-ins-regulatory-jobs-ecr-repository:latest 
+
     
