@@ -2,6 +2,10 @@ name: Run Data Checking Job
 
 on:
   workflow_dispatch:
+    inputs:
+      reason:
+        description: 'The reason for running the workflow'
+        required: false
 
 permissions:
   id-token: write
