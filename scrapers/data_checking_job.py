@@ -27,10 +27,6 @@ async def scrap_data():
         url = get_ssm_parameter_value(f"{base_path}/url")
         username = get_ssm_parameter_value(f"{base_path}/username")
         password = get_ssm_parameter_value(f"{base_path}/password")
-        #Testing
-        print(f"Value from SSM for URL: {url}")
-        print(f"Value from SSM for Username: {username}")
-        print(f"Value from SSM for Password: {password}")
     except Exception:
         # Fallback to .env for local development
         load_dotenv()
@@ -147,6 +143,7 @@ async def scrap_data():
                 table_data.append(row_data)
 
         print(f"Extracted {len(table_data)} rows of data.")
+        print("Data Checking Job Completed successfully.")
 
         # Repeat the same for the second report
         driver.switch_to.default_content()
