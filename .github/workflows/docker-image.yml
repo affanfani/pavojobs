@@ -8,6 +8,8 @@ on:
 
 env:
   AWS_REGION: us-east-1
+  DEV_ECR_REPOSITORY: dev-ins-regulatory-jobs-ecr-repository
+  PROD_ECR_REPOSITORY: prod-ins-regulatory-jobs-ecr-repository
 
 permissions:
   contents: read
@@ -35,12 +37,16 @@ jobs:
           ${{ runner.os }}-buildx-
 
     - name: Build and Save Docker image
+<<<<<<< HEAD
       id: build_image
+=======
+>>>>>>> 387ad83f7ecece275a579ae15da8954ba8d2f487
       uses: docker/build-push-action@v5
       with:
         context: .
         outputs: type=docker,dest=/tmp/docker-image.tar
         tags: |
+<<<<<<< HEAD
           ${{ env.ECR_REPOSITORY }}:latest
           local/${{ env.ECR_REPOSITORY }}:latest
         cache-from: type=local,src=/tmp/.buildx-cache
@@ -48,25 +54,39 @@ jobs:
 
     - name: Debug - List Docker images
       run: docker images
-
-    - name: Move cache
-      run: |
-        rm -rf /tmp/.buildx-cache
-        mv /tmp/.buildx-cache-new /tmp/.buildx-cache
+=======
+          ${{ env.DEV_ECR_REPOSITORY }}:latest
+          ${{ env.PROD_ECR_REPOSITORY }}:latest
+        cache-from: type=local,src=/tmp/.buildx-cache
+        cache-to: type=local,dest=/tmp/.buildx-cache-new,mode=max
 
     - name: Upload artifact
       uses: actions/upload-artifact@v3
       with:
         name: docker-image
         path: /tmp/docker-image.tar
+>>>>>>> 387ad83f7ecece275a579ae15da8954ba8d2f487
 
+    - name: Move cache
+      run: |
+        rm -rf /tmp/.buildx-cache
+        mv /tmp/.buildx-cache-new /tmp/.buildx-cache
+
+<<<<<<< HEAD
+    - name: Upload artifact
+      uses: actions/upload-artifact@v3
+      with:
+        name: docker-image
+        path: /tmp/docker-image.tar
+
+=======
+>>>>>>> 387ad83f7ecece275a579ae15da8954ba8d2f487
   deploy-staging:
     needs: build
     if: github.ref == 'refs/heads/develop'
     runs-on: ubuntu-latest
     env:
       ECR_REGISTRY: 318108814388.dkr.ecr.us-east-1.amazonaws.com
-      ECR_REPOSITORY: dev-ins-regulatory-jobs-ecr-repository
     steps:
     - name: Download artifact
       uses: actions/download-artifact@v3
@@ -90,6 +110,7 @@ jobs:
 
     - name: Tag and Push to Amazon ECR
       run: |
+<<<<<<< HEAD
         # Debug: print current state
         echo "Available Docker images:"
         docker images
@@ -98,6 +119,10 @@ jobs:
         # Tag and push
         docker tag local/${{ env.ECR_REPOSITORY }}:latest ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:latest
         docker push ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:latest
+=======
+        docker tag ${{ env.DEV_ECR_REPOSITORY }}:latest ${{ env.ECR_REGISTRY }}/${{ env.DEV_ECR_REPOSITORY }}:latest
+        docker push ${{ env.ECR_REGISTRY }}/${{ env.DEV_ECR_REPOSITORY }}:latest
+>>>>>>> 387ad83f7ecece275a579ae15da8954ba8d2f487
 
   deploy-production:
     needs: build
@@ -105,7 +130,6 @@ jobs:
     runs-on: ubuntu-latest
     env:
       ECR_REGISTRY: 090120836790.dkr.ecr.us-east-1.amazonaws.com
-      ECR_REPOSITORY: dev-ins-regulatory-jobs-ecr-repository
     steps:
     - name: Download artifact
       uses: actions/download-artifact@v3
@@ -129,6 +153,7 @@ jobs:
 
     - name: Tag and Push to Amazon ECR
       run: |
+<<<<<<< HEAD
         # Debug: print current state
         echo "Available Docker images:"
         docker images
@@ -137,5 +162,9 @@ jobs:
         # Tag and push
         docker tag local/${{ env.ECR_REPOSITORY }}:latest ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:latest
         docker push ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:latest
+=======
+        docker tag ${{ env.PROD_ECR_REPOSITORY }}:latest ${{ env.ECR_REGISTRY }}/${{ env.PROD_ECR_REPOSITORY }}:latest
+        docker push ${{ env.ECR_REGISTRY }}/${{ env.PROD_ECR_REPOSITORY }}:latest
+>>>>>>> 387ad83f7ecece275a579ae15da8954ba8d2f487
 
     
