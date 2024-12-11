@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       reason:
-        description: 'The reason for running the workflow'
+        description: '[Optional] Enter reason for running the workflow'
         required: false
 
 permissions:
@@ -16,9 +16,9 @@ jobs:
     runs-on: ubuntu-latest
     environment: dev
     env:
-      DEV_IAM_ROLE: "arn:aws:iam::000000000000:role/dev-insurance-regulatory-jobs-role"
-      PRIVATE_SUBNET_LIST: "subnet-00000000000000000,subnet-00000000000000000,subnet-00000000000000000"
-      SG_ID: "sg-00000000000000000"
+      DEV_IAM_ROLE: "arn:aws:iam::318108814388:role/github-actions-b17479cea1" 
+      DEV_PRIVATE_SUBNETS: ["subnet-0fa3743dac5ac8e42", "subnet-0befc33505c31119b"]
+      DEV_SG_ID: "sg-09816aaada32aad1b"
     
     steps:
       - name: Install AWS CLI
