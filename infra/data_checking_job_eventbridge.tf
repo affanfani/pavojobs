@@ -1,11 +1,11 @@
 # EventBridge rule
 resource "aws_cloudwatch_event_rule" "data_checking_job" {
-  name                = "${var.environment}-data-checking-job-${random_id.random_id.hex}"
-  description         = "Schedule for Insurance Regulatory Data Checking Job"
-  #schedule_expression = "rate(2 minutes)"
+  name        = "${var.environment}-data-checking-job-${random_id.random_id.hex}"
+  description = "Schedule for Insurance Regulatory Data Checking Job"
+  # schedule_expression = "rate(2 minutes)" # testing
   # cron for 3 AM ETC everyday
-   schedule_expression = "cron(0 3 * * ? *)"
-  state = "ENABLED"
+  schedule_expression = "cron(0 3 * * ? *)"
+  state               = "ENABLED"
 
   tags = {
     Environment = var.environment

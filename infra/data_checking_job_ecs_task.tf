@@ -8,8 +8,7 @@ module "data_checking_job_container" {
   essential = true
   image     = "${module.ins_reg_jobs_ecr.repository_url}:latest"
 
-  #command = ["data_checking_job"]
-  command = ["example_1"]
+  command = ["data_checking_job"]
 
   # Since this appears to be a job/task rather than a service,                      
   # we do not need port mappings                                                    

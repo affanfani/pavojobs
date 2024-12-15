@@ -94,7 +94,7 @@ resource "aws_iam_policy" "eventbridge_ecs_policy" {
         ]
         Condition = {
           ArnLike = {
-            "ecs:cluster" : "arn:aws:ecs:*:318108814388:cluster/dev-insurance-regulatory-jobs-cluster"
+            "ecs:cluster" : "arn:aws:ecs:*:${data.aws_caller_identity.current.account_id}:cluster/${var.environment}-insurance-regulatory-jobs-cluster"
           }
         }
       },
