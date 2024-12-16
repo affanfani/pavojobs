@@ -5,6 +5,11 @@ on:
     branches: [ "main" ,"develop"]
   pull_request:
     branches: [ "main" ]
+    paths-ignore:
+      - '.gitignore'
+      - 'README.md'
+      - '.github/workflows/**'
+      - 'infra/**'
 
 env:
   AWS_REGION: us-east-1
