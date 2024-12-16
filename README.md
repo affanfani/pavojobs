@@ -31,10 +31,14 @@ in order to run the other examples, you can replace the `example_1` with `exampl
 Run data-checking-job.yml on Demand
 
 - The data checking job is set up to run on the `develop` branch.
-- The job is triggered by a push to the `develop` branch.
-- The job is triggered by a push to the `main` branch.
-- The job is triggered by a push to the `staging` branch.
-- The job is triggered by a push to the `prod` branch.
+- The data checking job is set up to run on the `prod` branch.
+
+# Terraform Infrastructure
+- The terraform code is set up to create the EventBridge, ECS cluster, ECR repository, and the ECS task definition
+
+The terraform code is setup in the `infra` directory. 
+Any changes in `infra` directory and Push to `develop`  will trigger the run and apply for staging
+and Push to `main` in `infra` directory will trigger the run and apply for production.
 
 # High Level Architecture Diagram
 ![architecture](./img/architecture.png)
