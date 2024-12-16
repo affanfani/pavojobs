@@ -1,3 +1,6 @@
+#------------------------------------
+# AWS ECR Repository for INS Regulatory Jobs
+#------------------------------------
 module "ins_reg_jobs_ecr" {
   source  = "terraform-aws-modules/ecr/aws"
   version = "2.2.1"
