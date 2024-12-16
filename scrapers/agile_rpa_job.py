@@ -27,7 +27,7 @@ async def agile_scrapper():
 
     # Try to get parameters from SSM first, fallback to .env
     try:
-        base_path = f"/{environment}/insurance_regulatory_jobs/scraper"
+        base_path = f"/{environment}/insurance_regulatory_jobs/agile"
         url = get_ssm_parameter_value(f"{base_path}/url")
         username = get_ssm_parameter_value(f"{base_path}/username")
         password = get_ssm_parameter_value(f"{base_path}/password")
