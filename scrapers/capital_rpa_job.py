@@ -10,33 +10,37 @@ import os
 from utils.ssm_parameter import get_ssm_parameter_value
 
 from utils.slack import Slack
-from utils.quote_data_verify import (
+from utils.data_verify import (
     quote_data_verify,
     application_status_verify,
 )
+
+DRIVER_WAIT_TIME = 30
 
 
 async def scrap_data():
     print("Statring RPA...")
     # Get environment from env variable, default to 'dev'
     environment = os.getenv("ENVIRONMENT", "dev")
-    
+
     # Try to get parameters from SSM first, fallback to .env
     try:
-        base_path = f"/{environment}/insurance_regulatory_jobs/scraper"
+        base_path = f"/{environment}/insurance_regulatory_jobs/capital"
         url = get_ssm_parameter_value(f"{base_path}/url")
         username = get_ssm_parameter_value(f"{base_path}/username")
         password = get_ssm_parameter_value(f"{base_path}/password")
     except Exception:
         # Fallback to .env for local development
         load_dotenv()
-        url = os.getenv("URL")
-        username = os.getenv("USERNAME")
-        password = os.getenv("PASSWORD")
+        url = os.getenv("CAPITAL_URL")
+        username = os.getenv("CAPITAL_USERNAME")
+        password = os.getenv("CAPITAL_PASSWORD")
 
     # Ensure variables are set
     if not url or not username or not password:
-        raise ValueError("Missing URL, USERNAME, or PASSWORD. Check SSM parameters or environment variables.")
+        raise ValueError(
+            "Missing URL, USERNAME, or PASSWORD. Check SSM parameters or environment variables."
+        )
 
     # Initialize WebDriver with options
     options = webdriver.ChromeOptions()
@@ -51,7 +55,7 @@ async def scrap_data():
     try:
         # Open the login page and log in
         driver.get(url)
-        WebDriverWait(driver, 10).until(
+        WebDriverWait(driver, DRIVER_WAIT_TIME).until(
             EC.presence_of_element_located((By.ID, "FPA_username"))
         ).send_keys(username)
         driver.find_element(By.ID, "FPA_password").send_keys(password)
@@ -60,29 +64,29 @@ async def scrap_data():
         print("Login successful.")
 
         # Wait for the page to load and switch tabs
-        WebDriverWait(driver, 10).until(EC.number_of_windows_to_be(2))
+        WebDriverWait(driver, DRIVER_WAIT_TIME).until(EC.number_of_windows_to_be(2))
         driver.switch_to.window(driver.window_handles[-1])
 
         # Switch to first frame and click Reports
-        WebDriverWait(driver, 10).until(
+        WebDriverWait(driver, DRIVER_WAIT_TIME).until(
             EC.frame_to_be_available_and_switch_to_it(
                 (By.XPATH, "/html/frameset/frame[1]")
             )
         )
-        WebDriverWait(driver, 10).until(
+        WebDriverWait(driver, DRIVER_WAIT_TIME).until(
             EC.element_to_be_clickable((By.ID, "lblReports"))
         ).click()
 
         # Switch back to default and go to second frame
         driver.switch_to.default_content()
-        WebDriverWait(driver, 10).until(
+        WebDriverWait(driver, DRIVER_WAIT_TIME).until(
             EC.frame_to_be_available_and_switch_to_it(
                 (By.XPATH, "/html/frameset/frame[2]")
             )
         )
 
         # Open the first report and set the date range
-        WebDriverWait(driver, 10).until(
+        WebDriverWait(driver, DRIVER_WAIT_TIME).until(
             EC.presence_of_element_located(
                 (
                     By.XPATH,
@@ -98,7 +102,7 @@ async def scrap_data():
         start_date_value = one_month_ago.strftime("%m/%d/%Y")
         end_date_value = today.strftime("%m/%d/%Y")
 
-        start_date = WebDriverWait(driver, 10).until(
+        start_date = WebDriverWait(driver, DRIVER_WAIT_TIME).until(
             EC.presence_of_element_located(
                 (By.ID, "ctl00_MainContent_txtRangeStartDate")
             )
@@ -118,19 +122,31 @@ async def scrap_data():
         driver.find_element(By.ID, "ctl00_MainContent_btnGenerateReport").click()
 
         # Wait for the table to appear and extract data
-        WebDriverWait(driver, 10).until(
-            EC.presence_of_element_located(
-                (By.XPATH, "/html/body/form/div[3]/div[4]/table[2]")
+        try:
+            table_quote = WebDriverWait(driver, DRIVER_WAIT_TIME).until(
+                EC.presence_of_element_located(
+                    (By.XPATH, "/html/body/form/div[3]/div[4]/table[2]")
+                )
             )
-        )
-        table = driver.find_element(By.XPATH, "/html/body/form/div[3]/div[4]/table[2]")
-        headers = table.find_elements(By.XPATH, ".//thead/tr/td")
+        except Exception:
+            table_quote = WebDriverWait(driver, DRIVER_WAIT_TIME).until(
+                EC.presence_of_element_located(
+                    (By.XPATH, "/html/body/form/div[3]/div[4]/table")
+                )
+            )
+
+        headers = table_quote.find_elements(By.XPATH, ".//thead/tr/td")
         header_texts = [header.text.strip() for header in headers]
 
-        rows = table.find_elements(By.XPATH, ".//tbody/tr")
+        rows = table_quote.find_elements(By.XPATH, ".//tbody/tr")
         table_data = []
-
+        quote_account_mapper = {}
         for row in rows[:-3]:
+            # Skip rows with class 'group'
+            row_class = row.get_attribute("class")
+            if row_class == "group":
+                continue
+
             cells = row.find_elements(By.TAG_NAME, "td")
             if cells:
                 row_data = {
@@ -139,15 +155,20 @@ async def scrap_data():
                 account_number = row_data.get("Account\nNumber", "").strip()
                 quote_number = row_data.get("Quote", "").strip()
                 if account_number:
+                    # setting the value for the quote account
+                    quote_account_mapper[account_number] = quote_number
+
+                    # calling the routes.
                     await quote_data_verify(quote_number, account_number)
+
                 table_data.append(row_data)
 
         print(f"Extracted {len(table_data)} rows of data.")
-        print("Data Checking Job Completed successfully.")
+        print("Quote and Account mapping:", quote_account_mapper)
 
         # Repeat the same for the second report
         driver.switch_to.default_content()
-        WebDriverWait(driver, 10).until(
+        WebDriverWait(driver, DRIVER_WAIT_TIME).until(
             EC.frame_to_be_available_and_switch_to_it(
                 (By.XPATH, "/html/frameset/frame[1]")
             )
@@ -155,13 +176,13 @@ async def scrap_data():
         driver.find_element(By.ID, "lblReports").click()
 
         driver.switch_to.default_content()
-        WebDriverWait(driver, 10).until(
+        WebDriverWait(driver, DRIVER_WAIT_TIME).until(
             EC.frame_to_be_available_and_switch_to_it(
                 (By.XPATH, "/html/frameset/frame[2]")
             )
         )
 
-        WebDriverWait(driver, 10).until(
+        WebDriverWait(driver, DRIVER_WAIT_TIME).until(
             EC.element_to_be_clickable(
                 (
                     By.XPATH,
@@ -171,7 +192,7 @@ async def scrap_data():
         ).click()
 
         # Reapply the date range and submit for the second report
-        start_date = WebDriverWait(driver, 10).until(
+        start_date = WebDriverWait(driver, DRIVER_WAIT_TIME).until(
             EC.presence_of_element_located((By.ID, "DateRangeFilter_txtStartDate"))
         )
         start_date.clear()
@@ -184,54 +205,78 @@ async def scrap_data():
         driver.find_element(By.ID, "btnGo").click()
 
         # Extract the second report's table
-        WebDriverWait(driver, 10).until(
-            EC.presence_of_element_located(
-                (By.XPATH, "/html/body/div[1]/form/div[6]/table[2]")
+        try:
+            table_account = WebDriverWait(driver, DRIVER_WAIT_TIME).until(
+                EC.presence_of_element_located(
+                    (By.XPATH, "/html/body/div[1]/form/div[6]/table[2]")
+                )
             )
-        )
-        table = driver.find_element(By.XPATH, "/html/body/div[1]/form/div[6]/table[2]")
-        headers = table.find_elements(By.XPATH, ".//thead/tr/td")
+        except Exception:
+            table_account = WebDriverWait(driver, DRIVER_WAIT_TIME).until(
+                EC.presence_of_element_located(
+                    (By.XPATH, "/html/body/div[1]/form/div[6]/table")
+                )
+            )
+        headers = table_account.find_elements(By.XPATH, ".//thead/tr/td")
         header_texts = [header.text.strip() for header in headers]
 
-        rows = table.find_elements(By.XPATH, ".//tbody/tr")
+        rows = table_account.find_elements(By.XPATH, ".//tbody/tr")
         table_data = []
+        current_account_number = None
 
         for row in rows:
             cells = row.find_elements(By.TAG_NAME, "td")
-            if cells:
+            row_text = row.text.strip()
+
+            # Detect rows containing account information
+            if "Account:" in row_text:
+                current_account_number = row_text.split("Account:")[-1].strip()
+                continue
+
+            # Extract data only if there's a valid account number
+            if current_account_number and cells:
                 row_text = row.text.strip()
                 if "Account Status:" in row_text:
                     for cell in cells:
                         cell_text = cell.text.strip()
                         if "As of Now:" in cell_text:
                             account_status = cell_text.split("As of Now:")[1].strip()
-                            await application_status_verify(
-                                quote_number, account_status
+                            current_quote_number = quote_account_mapper.get(
+                                current_account_number
                             )
-                            table_data.append({"As of Now": account_status})
+                            await application_status_verify(
+                                current_quote_number, account_status
+                            )
+                            table_data.append(
+                                {
+                                    "As of Now": account_status,
+                                    "Quote number": current_quote_number,
+                                    "Account number": current_account_number,
+                                }
+                            )
 
         print("Extracted Data:", table_data)
 
     except Exception as e:
         error_message = f"""
-🚨 *Data Checking Job Failed*
+🚨 *Capital Rpa Job Failed*
 *Error Type:* `{type(e).__name__}`
 *Error Message:* ```{str(e)}```
 """
         try:
             # Add context about where the error occurred
-            page_source = driver.page_source
+            # page_source = driver.page_source
             current_url = driver.current_url
             error_message += f"\n*URL:* {current_url}"
-            
+
             # Initialize and send Slack message
             slack_util = Slack()
             slack_util.send_message(error_message, "#rpa-job-alert")
-            
+
         except Exception as slack_error:
             print(f"Failed to send Slack notification: {slack_error}")
             print(f"Original error: {error_message}")
-        
+
         # Re-raise the exception to ensure the task fails
         raise
 
@@ -239,7 +284,7 @@ async def scrap_data():
         # Send success notification
         try:
             slack_util = Slack()
-            success_message = "✅ *Data Checking Job Completed Successfully*"
+            success_message = "✅ *Capital RPA Job Completed Successfully*"
             slack_util.send_message(success_message, "#rpa-job-alert")
         except Exception as slack_error:
             print(f"Failed to send success notification: {slack_error}")
