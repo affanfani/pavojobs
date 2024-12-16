@@ -56,7 +56,7 @@ jobs:
             --task-definition dev-data-checking-job \
             --launch-type FARGATE \
             --network-configuration "awsvpcConfiguration={subnets=[${{ env.DEV_PRIVATE_SUBNETS }}],securityGroups=[${{ env.DEV_SG_ID }}],assignPublicIp=DISABLED}" \
-            --overrides '{"containerOverrides": [{"name": "dev_data_checking_job", "command": ["'${JOB_NAME}'"]}]}' \
+            --overrides "{\"containerOverrides\": [{\"name\": \"dev-data_checking_job\", \"command\": [\"${JOB_NAME}\"]}]}" \
             --region us-east-1 \
             --output text
 
@@ -83,6 +83,6 @@ jobs:
             --task-definition prod-data-checking-job \
             --launch-type FARGATE \
             --network-configuration "awsvpcConfiguration={subnets=[${{ env.PROD_PRIVATE_SUBNETS }}],securityGroups=[${{ env.PROD_SG_ID }}],assignPublicIp=DISABLED}" \
-            --overrides '{"containerOverrides": [{"name": "prod_data_checking_job", "command": ["'${JOB_NAME}'"]}]}' \
+            --overrides '{"containerOverrides": [{"name": "prod-data_checking_job", "command": ["'${JOB_NAME}'"]}]}' \
             --region us-east-1 \
             --output text
