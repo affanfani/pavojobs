@@ -2,7 +2,7 @@ from utils.pavo_api import PavoAPI
 
 
 async def quote_data_verify(quote_number, account_number):
-    print("---->service 1")
+    print("---> verifing Quote number and account number")
     url: str = "/rpa/quote"
     pavo_api = PavoAPI()
     body_data = {"quote_number": quote_number, "account_number": account_number}
@@ -10,7 +10,7 @@ async def quote_data_verify(quote_number, account_number):
 
 
 async def application_status_verify(quote_number, account_status):
-    print("------->servce 2")
+    print("---> verifing application status")
     url: str = "/rpa/application"
     pavo_api = PavoAPI()
 

@@ -1,4 +1,4 @@
-FROM python:3.12.7-slim
+FROM --platform=linux/amd64 python:3.12.7-slim
 
 # Set environment variables to avoid interactive prompts during installation
 ENV DEBIAN_FRONTEND=noninteractive
