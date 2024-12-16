@@ -88,3 +88,71 @@ resource "aws_ssm_parameter" "slack_channel" {
     ignore_changes = [value]
   }
 }
+
+# Agile parameters
+resource "aws_ssm_parameter" "agile_url" {
+  name        = "/${var.environment}/insurance_regulatory_jobs/agile/url"
+  description = "URL for the Agile system"
+  type        = "SecureString"
+  value       = "dummy"
+
+  lifecycle {
+    ignore_changes = [value]
+  }
+}
+
+resource "aws_ssm_parameter" "agile_username" {
+  name        = "/${var.environment}/insurance_regulatory_jobs/agile/username"
+  description = "Username for the Agile system"
+  type        = "SecureString"
+  value       = "dummy"
+
+  lifecycle {
+    ignore_changes = [value]
+  }
+}
+
+resource "aws_ssm_parameter" "agile_password" {
+  name        = "/${var.environment}/insurance_regulatory_jobs/agile/password"
+  description = "Password for the Agile system"
+  type        = "SecureString"
+  value       = "dummy"
+
+  lifecycle {
+    ignore_changes = [value]
+  }
+}
+
+# Capital parameters
+resource "aws_ssm_parameter" "capital_url" {
+  name        = "/${var.environment}/insurance_regulatory_jobs/capital/url"
+  description = "URL for the Capital system"
+  type        = "SecureString"
+  value       = "dummy"
+
+  lifecycle {
+    ignore_changes = [value]
+  }
+}
+
+resource "aws_ssm_parameter" "capital_username" {
+  name        = "/${var.environment}/insurance_regulatory_jobs/capital/username"
+  description = "Username for the Capital system"
+  type        = "SecureString"
+  value       = "dummy"
+
+  lifecycle {
+    ignore_changes = [value]
+  }
+}
+
+resource "aws_ssm_parameter" "capital_password" {
+  name        = "/${var.environment}/insurance_regulatory_jobs/capital/password"
+  description = "Password for the Capital system"
+  type        = "SecureString"
+  value       = "dummy"
+
+  lifecycle {
+    ignore_changes = [value]
+  }
+}
