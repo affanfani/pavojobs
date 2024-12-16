@@ -4,8 +4,8 @@ on:
   workflow_dispatch:
     inputs:
       reason:
-        description: '[Optional] Enter reason for running the workflow'
-        required: false
+        description: '[Required] JOB_NAME - example: agile or capital'
+        required: true
 
 permissions:
   id-token: write
@@ -43,11 +43,20 @@ jobs:
       - name: Run ECS Task (Staging)
         if: github.ref == 'refs/heads/develop'
         run: |
+          if [ "${{ github.event.inputs.reason }}" = "agile" ]; then
+            JOB_NAME="agile_rpa_job"
+          elif [ "${{ github.event.inputs.reason }}" = "capital" ]; then
+            JOB_NAME="capital_rpa_job"
+          else
+            echo "Error: JOB_NAME must be agile or capital in lowercase"
+            exit 1
+          fi
           aws ecs run-task \
             --cluster dev-insurance-regulatory-jobs-cluster \
             --task-definition dev-data-checking-job \
             --launch-type FARGATE \
             --network-configuration "awsvpcConfiguration={subnets=[${{ env.DEV_PRIVATE_SUBNETS }}],securityGroups=[${{ env.DEV_SG_ID }}],assignPublicIp=DISABLED}" \
+            --overrides '{"containerOverrides": [{"name": "data-checking-job", "command": ["'${JOB_NAME}'"]}]}' \
             --region us-east-1 \
             --output text
 
@@ -61,10 +70,19 @@ jobs:
       - name: Run ECS Task (Production)
         if: github.ref == 'refs/heads/main'
         run: |
+          if [ "${{ github.event.inputs.reason }}" = "agile" ]; then
+            JOB_NAME="agile_rpa_job"
+          elif [ "${{ github.event.inputs.reason }}" = "capital" ]; then
+            JOB_NAME="capital_rpa_job"
+          else
+            echo "Error: JOB_NAME must be agile or capital in lowercase"
+            exit 1
+          fi
           aws ecs run-task \
             --cluster prod-insurance-regulatory-jobs-cluster \
             --task-definition prod-data-checking-job \
             --launch-type FARGATE \
             --network-configuration "awsvpcConfiguration={subnets=[${{ env.PROD_PRIVATE_SUBNETS }}],securityGroups=[${{ env.PROD_SG_ID }}],assignPublicIp=DISABLED}" \
+            --overrides '{"containerOverrides": [{"name": "data-checking-job", "command": ["'${JOB_NAME}'"]}]}' \
             --region us-east-1 \
             --output text
