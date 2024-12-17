@@ -72,12 +72,12 @@ jobs:
         if: github.ref == 'refs/heads/develop'
         run: |
           #!/bin/bash
-          echo "Monitoring CloudWatch Logs... time out after 5 minutes"
+          echo "Monitoring CloudWatch Logs... time out after 1 minute"
           
           LOG_GROUP_NAME="/ecs/dev-insurance-regulatory-jobs"
           
           # Set maximum duration in seconds (5 minutes = 300 seconds)
-          MAX_DURATION=300
+          MAX_DURATION=60
           START_TIME=$(date +%s)
           
           # Get the most recent log stream
@@ -92,9 +92,11 @@ jobs:
           echo "Tailing logs from stream: ${LATEST_STREAM}"
           
           # Tail the logs from the latest stream with timeout
-          timeout ${MAX_DURATION} aws logs tail ${LOG_GROUP_NAME} \
-              --log-stream-names ${LATEST_STREAM} \
-              --follow
+          timeout ${MAX_DURATION} aws logs get-log-events \
+            --log-group-name ${LOG_GROUP_NAME} \
+            --log-stream-name ${LATEST_STREAM} \
+            --region us-east-1
+
           
           #  timed out
           EXIT_CODE=$?
@@ -143,12 +145,11 @@ jobs:
         if: github.ref == 'refs/heads/main'
         run: |
           #!/bin/bash
-          echo "Monitoring CloudWatch Logs... time out after 5 minutes"
+          echo "Monitoring CloudWatch Logs... time out after 1 minute"
           
           LOG_GROUP_NAME="/ecs/prod-insurance-regulatory-jobs"
-          
           # Set maximum duration in seconds (5 minutes = 300 seconds)
-          MAX_DURATION=300
+          MAX_DURATION=60
           START_TIME=$(date +%s)
           
           # Get the most recent log stream
@@ -163,10 +164,11 @@ jobs:
           echo "Tailing logs from stream: ${LATEST_STREAM}"
           
           # Tail the logs from the latest stream with timeout
-          timeout ${MAX_DURATION} aws logs tail ${LOG_GROUP_NAME} \
-              --log-stream-names ${LATEST_STREAM} \
-              --follow
-          
+          timeout ${MAX_DURATION} aws logs get-log-events \
+            --log-group-name ${LOG_GROUP_NAME} \
+            --log-stream-name ${LATEST_STREAM} \
+            --region us-east-1
+
           #  timed out
           EXIT_CODE=$?
           if [ $EXIT_CODE -eq 124 ]; then
