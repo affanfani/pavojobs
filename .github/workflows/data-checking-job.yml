@@ -60,6 +60,42 @@ jobs:
             --region us-east-1 \
             --output text
 
+      - name: Monitor CloudWatch Logs (Staging)
+        if: github.ref == 'refs/heads/develop'
+        run: |
+          #!/bin/bash
+          
+          LOG_GROUP_NAME="/ecs/dev-insurance-regulatory-jobs"
+          
+          # Set maximum duration in seconds (5 minutes = 300 seconds)
+          MAX_DURATION=300
+          START_TIME=$(date +%s)
+          
+          # Get the most recent log stream
+          LATEST_STREAM=$(aws logs describe-log-streams \
+              --log-group-name ${LOG_GROUP_NAME} \
+              --order-by LastEventTime \
+              --descending \
+              --limit 1 \
+              --query 'logStreams[0].logStreamName' \
+              --output text)
+          
+          echo "Tailing logs from stream: ${LATEST_STREAM}"
+          
+          # Tail the logs from the latest stream with timeout
+          timeout ${MAX_DURATION} aws logs tail ${LOG_GROUP_NAME} \
+              --log-stream-names ${LATEST_STREAM} \
+              --follow
+          
+          #  timed out
+          EXIT_CODE=$?
+          if [ $EXIT_CODE -eq 124 ]; then
+              echo "Log tailing timed out after ${MAX_DURATION} seconds"
+              exit 0
+          else
+              exit $EXIT_CODE
+          fi
+
       - name: Configure AWS Credentials (Production)
         if: github.ref == 'refs/heads/main'
         uses: aws-actions/configure-aws-credentials@v4
@@ -86,3 +122,39 @@ jobs:
             --overrides '{"containerOverrides": [{"name": "prod-data_checking_job", "command": ["'${JOB_NAME}'"]}]}' \
             --region us-east-1 \
             --output text
+
+      - name: Monitor CloudWatch Logs (Production)
+        if: github.ref == 'refs/heads/main'
+        run: |
+          #!/bin/bash
+          
+          LOG_GROUP_NAME="/ecs/prod-insurance-regulatory-jobs"
+          
+          # Set maximum duration in seconds (5 minutes = 300 seconds)
+          MAX_DURATION=300
+          START_TIME=$(date +%s)
+          
+          # Get the most recent log stream
+          LATEST_STREAM=$(aws logs describe-log-streams \
+              --log-group-name ${LOG_GROUP_NAME} \
+              --order-by LastEventTime \
+              --descending \
+              --limit 1 \
+              --query 'logStreams[0].logStreamName' \
+              --output text)
+          
+          echo "Tailing logs from stream: ${LATEST_STREAM}"
+          
+          # Tail the logs from the latest stream with timeout
+          timeout ${MAX_DURATION} aws logs tail ${LOG_GROUP_NAME} \
+              --log-stream-names ${LATEST_STREAM} \
+              --follow
+          
+          #  timed out
+          EXIT_CODE=$?
+          if [ $EXIT_CODE -eq 124 ]; then
+              echo "Log tailing timed out after ${MAX_DURATION} seconds"
+              exit 0
+          else
+              exit $EXIT_CODE
+          fi
