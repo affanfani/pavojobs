@@ -32,13 +32,13 @@ resource "aws_cloudwatch_event_target" "ecs_task" {
     }
   }
 
-  #   input = jsonencode({
-  #     containerOverrides = [
-  #       {
-  #         name    = "${var.environment}-insurance-regulatory-jobs"
-  #         command = ["python", "data_checking_job.py"]
-  #       }
-  #     ]
-  #   })
+  input = jsonencode({
+    containerOverrides = [
+      {
+        name    = "${var.environment}-data_checking_job"
+        command = ["capital_rpa_job"]
+      }
+    ]
+  })
 }
 
