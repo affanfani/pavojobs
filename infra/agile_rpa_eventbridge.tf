@@ -1,6 +1,6 @@
 # EventBridge rule
 resource "aws_cloudwatch_event_rule" "agile_rpa_job" {
-  name        = "${var.environment}-data-checking-job-${random_id.random_id.hex}"
+  name        = "${var.environment}-Agile-RPA-job-${random_id.random_id.hex}"
   description = "Schedule for Agile RPA Data Checking Job runs everyday at 3AM EST."
   # 8AM UTC = 3AM EST everyday
   schedule_expression = "cron(0 8 * * ? *)"
