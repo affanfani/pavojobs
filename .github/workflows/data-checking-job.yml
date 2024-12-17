@@ -60,10 +60,19 @@ jobs:
             --region us-east-1 \
             --output text
 
+
+      - name: Wait for ECS Task to Start (Staging)
+        if: github.ref == 'refs/heads/develop'
+        run: |
+          echo "Waiting for ECS Task to start..."
+          sleep 120
+          echo "ECS Task started"
+
       - name: Monitor CloudWatch Logs (Staging)
         if: github.ref == 'refs/heads/develop'
         run: |
           #!/bin/bash
+          echo "Monitoring CloudWatch Logs... time out after 5 minutes"
           
           LOG_GROUP_NAME="/ecs/dev-insurance-regulatory-jobs"
           
@@ -123,10 +132,18 @@ jobs:
             --region us-east-1 \
             --output text
 
+      - name: Wait for ECS Task to Start (Production)
+        if: github.ref == 'refs/heads/main'
+        run: |
+          echo "Waiting for ECS Task to start..."
+          sleep 120
+          echo "ECS Task started"
+
       - name: Monitor CloudWatch Logs (Production)
         if: github.ref == 'refs/heads/main'
         run: |
           #!/bin/bash
+          echo "Monitoring CloudWatch Logs... time out after 5 minutes"
           
           LOG_GROUP_NAME="/ecs/prod-insurance-regulatory-jobs"
           
