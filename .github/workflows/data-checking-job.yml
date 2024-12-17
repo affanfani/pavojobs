@@ -65,7 +65,7 @@ jobs:
         if: github.ref == 'refs/heads/develop'
         run: |
           echo "Waiting for ECS Task to start..."
-          sleep 120
+          sleep 300
           echo "ECS Task started"
 
       - name: Monitor CloudWatch Logs (Staging)
@@ -136,7 +136,7 @@ jobs:
         if: github.ref == 'refs/heads/main'
         run: |
           echo "Waiting for ECS Task to start..."
-          sleep 120
+          sleep 300
           echo "ECS Task started"
 
       - name: Monitor CloudWatch Logs (Production)
