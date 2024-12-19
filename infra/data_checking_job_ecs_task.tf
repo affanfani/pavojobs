@@ -14,7 +14,7 @@ module "data_checking_job_container" {
   # we do not need port mappings                                                    
 
   # Environment logging configuration                                               
-  enable_cloudwatch_logging = true
+  enable_cloudwatch_logging = false
   log_configuration = {
     logDriver = "awslogs"
     options = {
