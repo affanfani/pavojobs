@@ -17,10 +17,8 @@ async def application_status_verify(quote_number, account_status):
     status: str
     if account_status.strip().startswith("Overdue"):
         status = account_status.split()[0]
-        print("----->Overdue: ", status)
     elif account_status.strip().startswith("Intent To Cancel"):
         status = account_status.split(".")[0]
-        print("------>status:", status)
     else:
         status = account_status
 
