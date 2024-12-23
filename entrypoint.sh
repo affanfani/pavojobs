@@ -1,5 +1,6 @@
 #!/bin/bash
 # This script is the entrypoint for the Docker container.
+# It starts Xvfb and runs the specified Python script.
 
 # Start Xvfb
 Xvfb :99 -screen 0 1920x1080x24 > /dev/null 2>&1 &
