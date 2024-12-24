@@ -274,8 +274,6 @@ async def scrap_data():
         # #######################  account status ended #####################
 
         account_numbers = list(quote_account_mapper.keys())
-        print("------->", account_numbers)
-        # account_numbers = [6433415, 6436587, 6436605]
         # check we have account numbers in the list .
         if account_numbers:
             # Switch to first frame and click Accounts
@@ -301,6 +299,7 @@ async def scrap_data():
             )
             # iterate  the account number list.
             for account in account_numbers:
+                print("---> account", account)
                 # List of Accocunt Number
                 account_input = WebDriverWait(driver, DRIVER_WAIT_TIME).until(
                     EC.presence_of_element_located(
@@ -373,12 +372,12 @@ async def scrap_data():
                 }
                 await application_payment_fee(current_quote_number, data)
 
-                print("------>data:", data)
+                print("--->data:", data)
 
             # move to default window.
             driver.switch_to.default_content()
 
-            print("----> completed succesfully")
+            print("---> completed succesfully")
 
     except Exception as e:
         error_message = f"""

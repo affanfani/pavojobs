@@ -331,8 +331,7 @@ async def agile_scrapper():
 
         # #######################  account status ended #####################
 
-        # account_numbers = list(quote_account_mapper.keys())
-        account_numbers = [345364]
+        account_numbers = list(quote_account_mapper.keys())
         # check we have account numbers in the list .
         if account_numbers:
             # Switch to first frame and click Accounts
@@ -358,7 +357,7 @@ async def agile_scrapper():
             )
             # iterate  the account number list.
             for account in account_numbers:
-                print("---->", account)
+                print("---> account:", account)
                 # List of Accocunt Number
                 account_input = WebDriverWait(driver, DRIVER_WAIT_TIME).until(
                     EC.presence_of_element_located(
@@ -431,12 +430,12 @@ async def agile_scrapper():
                 }
                 await application_payment_fee(current_quote_number, data)
 
-                print("-----> data:", data)
+                print("---> data:", data)
 
             # move to default window.
             driver.switch_to.default_content()
 
-            print("----> completed succesfully")
+            print("---> completed succesfully")
 
     except Exception as e:
         error_message = f"""
