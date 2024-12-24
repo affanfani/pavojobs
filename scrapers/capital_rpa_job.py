@@ -3,7 +3,8 @@ from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
-import datetime
+from selenium.common.exceptions import TimeoutException
+from datetime import datetime
 from dateutil.relativedelta import relativedelta
 from dotenv import load_dotenv
 import os
@@ -13,11 +14,26 @@ from utils.slack import Slack
 from utils.data_verify import (
     quote_data_verify,
     application_status_verify,
+    application_payment_fee,
 )
+from utils.retry_decorator import retry
 
 DRIVER_WAIT_TIME = 30
 
 
+def initialize_driver():
+    """Initialize Selenium WebDriver with desired options."""
+    options = webdriver.ChromeOptions()
+    options.add_argument("no-sandbox")
+    options.add_argument("headless")
+    options.add_argument("disable-gpu")
+    options.add_argument("disable-dev-shm-usage")
+    options.add_argument("window-size=1920,1080")
+    options.add_argument("start-maximized")
+    return webdriver.Chrome(options=options)
+
+
+@retry(max_retries=3, exception_to_check=TimeoutException)
 async def scrap_data():
     print("Statring RPA...")
     # Get environment from env variable, default to 'dev'
@@ -43,14 +59,7 @@ async def scrap_data():
         )
 
     # Initialize WebDriver with options
-    options = webdriver.ChromeOptions()
-    options.add_argument("no-sandbox")
-    options.add_argument("headless")
-    options.add_argument("disable-gpu")
-    options.add_argument("disable-dev-shm-usage")
-    options.add_argument("window-size=1920,1080")
-    options.add_argument("start-maximized")
-    driver = webdriver.Chrome(options=options)
+    driver = initialize_driver()
 
     try:
         # Open the login page and log in
@@ -96,7 +105,7 @@ async def scrap_data():
         ).click()
 
         # Get current date and one month ago for the date range
-        today = datetime.datetime.now()
+        today = datetime.now()
         one_month_ago = today - relativedelta(months=1)
 
         start_date_value = one_month_ago.strftime("%m/%d/%Y")
@@ -165,6 +174,8 @@ async def scrap_data():
 
         print(f"Extracted {len(table_data)} rows of data.")
         print("Quote and Account mapping:", quote_account_mapper)
+
+        # ####################### quote list ended #####################
 
         # Repeat the same for the second report
         driver.switch_to.default_content()
@@ -257,6 +268,118 @@ async def scrap_data():
 
         print("Extracted Data:", table_data)
 
+        # move to default window.
+        driver.switch_to.default_content()
+
+        # #######################  account status ended #####################
+
+        account_numbers = list(quote_account_mapper.keys())
+        print("------->", account_numbers)
+        # account_numbers = [6433415, 6436587, 6436605]
+        # check we have account numbers in the list .
+        if account_numbers:
+            # Switch to first frame and click Accounts
+            WebDriverWait(driver, DRIVER_WAIT_TIME).until(
+                EC.frame_to_be_available_and_switch_to_it(
+                    (By.XPATH, "/html/frameset/frame[1]")
+                )
+            )
+
+            # Moving to the reports tab.
+            WebDriverWait(driver, DRIVER_WAIT_TIME).until(
+                EC.presence_of_element_located((By.ID, "lblAccounts"))
+            ).click()
+
+            # move to default window.
+            driver.switch_to.default_content()
+
+            # move to the body frame
+            WebDriverWait(driver, DRIVER_WAIT_TIME).until(
+                EC.frame_to_be_available_and_switch_to_it(
+                    (By.XPATH, "/html/frameset/frame[2]")
+                )
+            )
+            # iterate  the account number list.
+            for account in account_numbers:
+                # List of Accocunt Number
+                account_input = WebDriverWait(driver, DRIVER_WAIT_TIME).until(
+                    EC.presence_of_element_located(
+                        (
+                            By.XPATH,
+                            "/html/body/div/form/table/tbody/tr/td[1]/table/tbody/tr/td[1]/div/table/tbody/tr[2]/td[2]/input",
+                        )
+                    )
+                )
+                account_input.send_keys(f"{account}")
+
+                # click the find account.
+                WebDriverWait(driver, DRIVER_WAIT_TIME).until(
+                    EC.presence_of_element_located((By.ID, "fndAccountSearch_btnFind"))
+                ).click()
+
+                # Move to the account records and locate the required element.
+                next_payment_due_date_element = WebDriverWait(
+                    driver, DRIVER_WAIT_TIME
+                ).until(
+                    EC.presence_of_element_located(
+                        (
+                            By.ID,
+                            "lblNextPaymentDueDate",
+                        )
+                    )
+                )
+
+                # Unpaid late fee
+                unipaid_late_fee_element = WebDriverWait(
+                    driver, DRIVER_WAIT_TIME
+                ).until(
+                    EC.presence_of_element_located(
+                        (
+                            By.ID,
+                            "lblUnpaidLateFees",
+                        )
+                    )
+                )
+
+                # unpaid cancel fee
+                unipaid_late_fee_element = WebDriverWait(
+                    driver, DRIVER_WAIT_TIME
+                ).until(
+                    EC.presence_of_element_located(
+                        (
+                            By.ID,
+                            "lblUnpaidCancelFees",
+                        )
+                    )
+                )
+
+                # Extract the text value from the element.
+                next_payment_due_date = next_payment_due_date_element.text
+                unipaid_late_fee = unipaid_late_fee_element.text
+                unipaid_cancel_fee = unipaid_late_fee_element.text
+                current_quote_number = quote_account_mapper.get(account)
+
+                # Create a dictionary with the extracted data.
+                data = {
+                    "Next Due Date": datetime.strptime(
+                        next_payment_due_date, "%m/%d/%Y"
+                    ).isoformat(),
+                    "Late fees": unipaid_late_fee.replace("$", "")
+                    .replace(",", "")
+                    .strip(),
+                    "Cancel Fees": unipaid_cancel_fee.replace("$", "")
+                    .replace(",", "")
+                    .strip(),
+                }
+                await application_payment_fee(current_quote_number, data)
+
+                print("------>data:", data)
+
+            # move to default window.
+            driver.switch_to.default_content()
+
+            print("----> completed succesfully")
+
     except Exception as e:
         error_message = f"""
 🚨 *Capital Rpa Job Failed*
@@ -265,7 +388,6 @@ async def scrap_data():
 """
         try:
             # Add context about where the error occurred
-            # page_source = driver.page_source
             current_url = driver.current_url
             error_message += f"\n*URL:* {current_url}"
 
