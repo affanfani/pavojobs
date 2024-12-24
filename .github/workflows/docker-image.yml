@@ -30,38 +30,145 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      ECR_REGISTRY: ${{ github.ref == 'refs/heads/main' && '090120836790.dkr.ecr.us-east-1.amazonaws.com' || '318108814388.dkr.ecr.us-east-1.amazonaws.com' }}
-      ECR_REPOSITORY: ${{ github.ref == 'refs/heads/main' && 'prod-ins-regulatory-jobs-ecr-repository' || 'dev-ins-regulatory-jobs-ecr-repository' }}
     steps:
     - uses: actions/checkout@v4
     
     - name: Set up Docker Buildx
       uses: docker/setup-buildx-action@v3
     
-    - name: Configure AWS Credentials
-      uses: aws-actions/configure-aws-credentials@v4
+    - name: Configure Docker credentials helper
+      run: |
+        mkdir -p $HOME/.docker
+        echo '{"credsStore":"ecr-login"}' > $HOME/.docker/config.json
+        
+    - name: Cache Docker layers
+      uses: actions/cache@v3
       with:
-        role-to-assume: ${{ github.ref == 'refs/heads/main' && 'arn:aws:iam::090120836790:role/github-actions-c6ac22180f' || 'arn:aws:iam::318108814388:role/github-actions-b17479cea1' }}
-        aws-region: ${{ env.AWS_REGION }}
+        path: /tmp/.buildx-cache
+        key: ${{ runner.os }}-buildx-${{ github.sha }}
+        restore-keys: |
+          ${{ runner.os }}-buildx-
 
-    - name: Login to Amazon ECR
-      run: aws ecr get-login-password --region ${{ env.AWS_REGION }} | docker login --username AWS --password-stdin ${{ env.ECR_REGISTRY }}
-
-    - name: Build and Push Docker image
+    - name: Build and Save Docker image
       uses: docker/build-push-action@v5
       with:
         context: .
-        push: true
+        outputs: type=docker
         tags: |
-          ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:${{ env.IMAGE_TAG }}
-          ${{ env.ECR_REGISTRY }}/${{ env.ECR_REPOSITORY }}:latest
+          ${{ env.DEV_ECR_REPOSITORY }}:${{ env.IMAGE_TAG }}
+          ${{ env.DEV_ECR_REPOSITORY }}:latest
         cache-from: type=local,src=/tmp/.buildx-cache
         cache-to: type=local,dest=/tmp/.buildx-cache-new,mode=max
+        load: true
+
+    - name: Verify image
+      run: docker images
+
+    - name: Save Docker image
+      run: docker save ${{ env.DEV_ECR_REPOSITORY }}:latest > /tmp/image.tar
+
+    - name: Delete Old Artifacts
+      uses: actions/github-script@v6
+      id: artifact
+      with:
+        script: |
+          const res = await github.rest.actions.listArtifactsForRepo({
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+          })
+
+          res.data.artifacts
+            .forEach(({ id }) => {
+              github.rest.actions.deleteArtifact({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                artifact_id: id,
+              })
+            })
+
+    - name: Upload artifact
+      uses: actions/upload-artifact@v3
+      with:
+        name: docker-image
+        path: /tmp/image.tar
 
     - name: Move cache
       run: |
         rm -rf /tmp/.buildx-cache
         mv /tmp/.buildx-cache-new /tmp/.buildx-cache
+
+  deploy-staging:
+    needs: build
+    if: github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    env:
+      ECR_REGISTRY: 318108814388.dkr.ecr.us-east-1.amazonaws.com
+    steps:
+    - name: Download artifact
+      uses: actions/download-artifact@v3
+      with:
+        name: docker-image
+        path: /tmp
+
+    - name: Load Docker image
+      run: |
+        docker load < /tmp/image.tar
+        docker images
+
+    - name: Configure AWS Credentials
+      uses: aws-actions/configure-aws-credentials@v2
+      with:
+        role-to-assume: "arn:aws:iam::318108814388:role/github-actions-b17479cea1"
+        aws-region: ${{ env.AWS_REGION }}
+
+    - name: Login to Amazon ECR
+      run: aws ecr get-login-password --region ${{ env.AWS_REGION }} | docker login --username AWS --password-stdin ${{ env.ECR_REGISTRY }}
+
+    - name: Tag and Push to Amazon ECR
+      run: |
+        echo "Tagging image for ECR..."
+        docker tag ${{ env.DEV_ECR_REPOSITORY }}:latest ${{ env.ECR_REGISTRY }}/${{ env.DEV_ECR_REPOSITORY }}:latest
+        docker tag ${{ env.DEV_ECR_REPOSITORY }}:latest ${{ env.ECR_REGISTRY }}/${{ env.DEV_ECR_REPOSITORY }}:${{ env.IMAGE_TAG }}
+        
+        echo "Pushing images to ECR..."
+        docker push ${{ env.ECR_REGISTRY }}/${{ env.DEV_ECR_REPOSITORY }}:latest
+        docker push ${{ env.ECR_REGISTRY }}/${{ env.DEV_ECR_REPOSITORY }}:${{ env.IMAGE_TAG }}
+
+  deploy-production:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      ECR_REGISTRY: 090120836790.dkr.ecr.us-east-1.amazonaws.com
+    steps:
+    - name: Download artifact
+      uses: actions/download-artifact@v3
+      with:
+        name: docker-image
+        path: /tmp
+
+    - name: Load Docker image
+      run: |
+        docker load < /tmp/image.tar
+        docker images
+
+    - name: Configure AWS Credentials
+      uses: aws-actions/configure-aws-credentials@v4
+      with:
+        role-to-assume: "arn:aws:iam::090120836790:role/github-actions-c6ac22180f"
+        aws-region: ${{ env.AWS_REGION }}
+
+    - name: Login to Amazon ECR
+      run: aws ecr get-login-password --region ${{ env.AWS_REGION }} | docker login --username AWS --password-stdin ${{ env.ECR_REGISTRY }}
+
+    - name: Tag and Push to Amazon ECR
+      run: |
+        echo "Tagging image for ECR..."
+        docker tag ${{ env.DEV_ECR_REPOSITORY }}:latest ${{ env.ECR_REGISTRY }}/${{ env.PROD_ECR_REPOSITORY }}:latest
+        docker tag ${{ env.DEV_ECR_REPOSITORY }}:latest ${{ env.ECR_REGISTRY }}/${{ env.PROD_ECR_REPOSITORY }}:${{ env.IMAGE_TAG }}
+        
+        echo "Pushing images to ECR..."
+        docker push ${{ env.ECR_REGISTRY }}/${{ env.PROD_ECR_REPOSITORY }}:latest
+        docker push ${{ env.ECR_REGISTRY }}/${{ env.PROD_ECR_REPOSITORY }}:${{ env.IMAGE_TAG }}
 
     
