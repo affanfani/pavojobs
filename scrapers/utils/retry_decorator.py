@@ -1,10 +1,10 @@
-from selenium.common.exceptions import TimeoutException
+from selenium.common.exceptions import WebDriverException
 from functools import wraps
 import time
 
 
 # Retry decorator definition
-def retry(max_retries=3, exception_to_check=TimeoutException):
+def retry(max_retries=3, exception_to_check=WebDriverException):
     def decorator(func):
         @wraps(func)
         async def wrapper(*args, **kwargs):

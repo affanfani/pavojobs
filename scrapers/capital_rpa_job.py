@@ -3,7 +3,7 @@ from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
-from selenium.common.exceptions import TimeoutException
+from selenium.common.exceptions import WebDriverException
 from datetime import datetime
 from dateutil.relativedelta import relativedelta
 from dotenv import load_dotenv
@@ -33,7 +33,7 @@ def initialize_driver():
     return webdriver.Chrome(options=options)
 
 
-@retry(max_retries=3, exception_to_check=TimeoutException)
+@retry(max_retries=3, exception_to_check=WebDriverException)
 async def scrap_data():
     print("Statring RPA...")
     # Get environment from env variable, default to 'dev'
@@ -299,7 +299,6 @@ async def scrap_data():
             )
             # iterate  the account number list.
             for account in account_numbers:
-                print("---> account", account)
                 # List of Accocunt Number
                 account_input = WebDriverWait(driver, DRIVER_WAIT_TIME).until(
                     EC.presence_of_element_located(
@@ -372,7 +371,7 @@ async def scrap_data():
                 }
                 await application_payment_fee(current_quote_number, data)
 
-                print("--->data:", data)
+                print("---> data:", data)
 
             # move to default window.
             driver.switch_to.default_content()
