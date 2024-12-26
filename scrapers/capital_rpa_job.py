@@ -3,12 +3,13 @@ from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
-from selenium.common.exceptions import TimeoutException
+from selenium.common.exceptions import WebDriverException
 from datetime import datetime
 from dateutil.relativedelta import relativedelta
 from dotenv import load_dotenv
 import os
 from utils.ssm_parameter import get_ssm_parameter_value
+from utils.logging import Logger
 
 from utils.slack import Slack
 from utils.data_verify import (
@@ -19,6 +20,7 @@ from utils.data_verify import (
 from utils.retry_decorator import retry
 
 DRIVER_WAIT_TIME = 30
+logger = Logger(level=os.environ.get("ENV", "LOCAL"))
 
 
 def initialize_driver():
@@ -33,9 +35,9 @@ def initialize_driver():
     return webdriver.Chrome(options=options)
 
 
-@retry(max_retries=3, exception_to_check=TimeoutException)
+@retry(max_retries=3, exception_to_check=WebDriverException)
 async def scrap_data():
-    print("Statring RPA...")
+    logger.info("Statring Capital RPA...")
     # Get environment from env variable, default to 'dev'
     environment = os.getenv("ENVIRONMENT", "dev")
 
@@ -70,7 +72,7 @@ async def scrap_data():
         driver.find_element(By.ID, "FPA_password").send_keys(password)
         driver.find_element(By.CLASS_NAME, "submit").click()
 
-        print("Login successful.")
+        logger.info("Login successful.")
 
         # Wait for the page to load and switch tabs
         WebDriverWait(driver, DRIVER_WAIT_TIME).until(EC.number_of_windows_to_be(2))
@@ -172,8 +174,8 @@ async def scrap_data():
 
                 table_data.append(row_data)
 
-        print(f"Extracted {len(table_data)} rows of data.")
-        print("Quote and Account mapping:", quote_account_mapper)
+        logger.info(f"Extracted {len(table_data)} rows of data.")
+        logger.info(f"Quote and Account mapping: {quote_account_mapper}")
 
         # ####################### quote list ended #####################
 
@@ -203,6 +205,12 @@ async def scrap_data():
         ).click()
 
         # Reapply the date range and submit for the second report
+        today = datetime.now()
+        one_month_ago = today - relativedelta(months=1)
+
+        start_date_value = one_month_ago.strftime("%m/%d/%Y")
+        end_date_value = today.strftime("%m/%d/%Y")
+
         start_date = WebDriverWait(driver, DRIVER_WAIT_TIME).until(
             EC.presence_of_element_located((By.ID, "DateRangeFilter_txtStartDate"))
         )
@@ -266,7 +274,7 @@ async def scrap_data():
                                 }
                             )
 
-        print("Extracted Data:", table_data)
+        logger.info(f"Extracted Data: {table_data}")
 
         # move to default window.
         driver.switch_to.default_content()
@@ -299,7 +307,6 @@ async def scrap_data():
             )
             # iterate  the account number list.
             for account in account_numbers:
-                print("---> account", account)
                 # List of Accocunt Number
                 account_input = WebDriverWait(driver, DRIVER_WAIT_TIME).until(
                     EC.presence_of_element_located(
@@ -372,12 +379,12 @@ async def scrap_data():
                 }
                 await application_payment_fee(current_quote_number, data)
 
-                print("--->data:", data)
+                logger.info(f"data: {data}")
 
             # move to default window.
             driver.switch_to.default_content()
 
-            print("---> completed succesfully")
+            logger.info("Application payment fee data extracted successfully.")
 
     except Exception as e:
         error_message = f"""
@@ -387,6 +394,7 @@ async def scrap_data():
 """
         try:
             # Add context about where the error occurred
+            # page_source = driver.page_source
             current_url = driver.current_url
             error_message += f"\n*URL:* {current_url}"
 
@@ -395,8 +403,8 @@ async def scrap_data():
             slack_util.send_message(error_message, "#rpa-job-alert")
 
         except Exception as slack_error:
-            print(f"Failed to send Slack notification: {slack_error}")
-            print(f"Original error: {error_message}")
+            logger.error(f"Failed to send Slack notification: {slack_error}")
+            logger.debug(f"Original error: {error_message}")
 
         # Re-raise the exception to ensure the task fails
         raise
@@ -408,11 +416,11 @@ async def scrap_data():
             success_message = "✅ *Capital RPA Job Completed Successfully*"
             slack_util.send_message(success_message, "#rpa-job-alert")
         except Exception as slack_error:
-            print(f"Failed to send success notification: {slack_error}")
+            logger.debug(f"Failed to send success notification: {slack_error}")
 
     finally:
         driver.quit()
-        print("Driver quit")
+        logger.info("Driver quit")
 
 
 if __name__ == "__main__":
