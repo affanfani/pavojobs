@@ -9,6 +9,8 @@ from dateutil.relativedelta import relativedelta
 from dotenv import load_dotenv
 import os
 from utils.ssm_parameter import get_ssm_parameter_value
+from utils.logging import Logger
+
 from utils.slack import Slack
 from utils.data_verify import (
     quote_data_verify,
@@ -19,6 +21,7 @@ from utils.retry_decorator import retry
 
 
 DRIVER_WAIT_TIME = 30
+logger = Logger(level=os.environ.get("ENV", "LOCAL"))
 
 
 def initialize_driver():
@@ -35,7 +38,7 @@ def initialize_driver():
 
 @retry(max_retries=3, exception_to_check=WebDriverException)
 async def agile_scrapper():
-    print("Statring Agile RPA...")
+    logger.info("Statring Agile RPA...")
 
     load_dotenv()
     # Get environment from env variable, default to 'dev'
@@ -75,7 +78,7 @@ async def agile_scrapper():
             EC.presence_of_element_located((By.ID, "tblForm_btnLogin"))
         ).click()
 
-        print("Login Successfully.")
+        logger.info("Login Successfully.")
 
         # Switch to first frame and click Reports
         WebDriverWait(driver, DRIVER_WAIT_TIME).until(
@@ -197,8 +200,8 @@ async def agile_scrapper():
                     await quote_data_verify(quote_number, account_number)
                 table_data.append(row_data)
 
-        print(f"Extracted {len(table_data)} rows of data.")
-        print("Quote and Account mapping:", quote_account_mapper)
+        logger.info(f"Extracted {len(table_data)} rows of data.")
+        logger.info(f"Quote and Account mapping: {quote_account_mapper}")
 
         # move to default window.
         driver.switch_to.default_content()
@@ -312,7 +315,7 @@ async def agile_scrapper():
                             )
 
                             # Append extracted data
-                            print(
+                            logger.info(
                                 f"Account: {current_account_number}, Status: {account_status}, Quote: {current_quote_number}"
                             )
                             table_data.append(
@@ -324,7 +327,7 @@ async def agile_scrapper():
                             )
 
         # Output the final table data
-        print("Extracted Data:", table_data)
+        logger.info(f"Extracted Data: {table_data}")
 
         # move to default window.
         driver.switch_to.default_content()
@@ -429,12 +432,12 @@ async def agile_scrapper():
                 }
                 await application_payment_fee(current_quote_number, data)
 
-                print("---> data:", data)
+                logger.info(f"data: {data}")
 
             # move to default window.
             driver.switch_to.default_content()
 
-            print("---> completed succesfully")
+            logger.info("Application payment fee data extracted successfully.")
 
     except Exception as e:
         error_message = f"""
@@ -453,8 +456,8 @@ async def agile_scrapper():
             slack_util.send_message(error_message, "#rpa-job-alert")
 
         except Exception as slack_error:
-            print(f"Failed to send Slack notification: {slack_error}")
-            print(f"Original error: {error_message}")
+            logger.error(f"Failed to send Slack notification: {slack_error}")
+            logger.debug(f"Original error: {error_message}")
 
         # Re-raise the exception to ensure the task fails
         raise
@@ -466,12 +469,12 @@ async def agile_scrapper():
             success_message = "✅ *Agile RPA Job Completed Successfully*"
             slack_util.send_message(success_message, "#rpa-job-alert")
         except Exception as slack_error:
-            print(f"Failed to send success notification: {slack_error}")
+            logger.error(f"Failed to send success notification: {slack_error}")
 
     finally:
         # Ensure the driver closes
         driver.quit()
-        print("Driver quit")
+        logger.info("Driver quit")
 
 
 if __name__ == "__main__":
