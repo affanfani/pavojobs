@@ -188,14 +188,18 @@ async def agile_scrapper():
         for row in rows[:-3]:
             # Skip rows with class 'group'
             row_class = row.get_attribute("class")
+            print("row_class", row_class)
             if row_class == "group":
                 continue
 
             cells = row.find_elements(By.TAG_NAME, "td")
+
+            print("cells", cells)
             if cells:
                 row_data = {
                     header_texts[i]: cells[i].text.strip() for i in range(len(cells))
                 }
+                print("row_data", row_data)
                 account_number = row_data.get("Account\nNumber", "").strip()
                 quote_number = row_data.get("Quote", "").strip()
                 if account_number:
