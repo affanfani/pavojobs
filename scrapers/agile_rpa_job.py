@@ -201,6 +201,7 @@ async def agile_scrapper():
                 table_data.append(row_data)
 
         logger.info(f"Extracted {len(table_data)} rows of data.")
+        logger.info(f"Extracted Data: {table_data}")
         logger.info(f"Quote and Account mapping: {quote_account_mapper}")
 
         # move to default window.
