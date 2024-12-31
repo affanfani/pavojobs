@@ -179,6 +179,9 @@ async def agile_scrapper():
         header_texts = [header.text.strip() for header in headers]
         rows = table_quote.find_elements(By.XPATH, ".//tbody/tr")
 
+        print("header_texts", header_texts)
+        print("rows", rows)
+
         table_data = []
         quote_account_mapper = {}
 
