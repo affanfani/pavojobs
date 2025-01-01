@@ -12,21 +12,20 @@ async def application_status_voided():
     try:
         # Attempt to void the application
         await set_application_voided()
-        logger.info("Application status successfully set to voided.")
+        message: str = "Application status successfully set to voided."
+        logger.info(message)
 
         # Sending success message to Slack
         slack_util = Slack()
-        slack_util.send_message(
-            "Application status successfully set to voided.", "#rpa-job-alert"
-        )
+        slack_util.send_message(message, "#rpa-job-alert")
 
     except Exception as e:
-        logger.error(f"Error occurred: {str(e)}")  # Log the exception details
+        logger.error(f"Error occurred: {str(e)}")
         slack_util = Slack()
         slack_util.send_message(
             f"Error setting application status to voided: {str(e)}", "#rpa-job-alert"
         )
-        raise  # Re-raise the exception to ensure the error is propagated
+        raise
 
 
 if __name__ == "__main__":
