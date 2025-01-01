@@ -10,7 +10,7 @@ class Slack:
     def __init__(self):
         # Get environment from env variable, default to 'dev'
         environment = os.getenv("ENVIRONMENT", "dev")
-        
+
         # Try to get from SSM first, fallback to .env
         try:
             base_path = f"/{environment}/insurance_regulatory_jobs/slack"
@@ -25,7 +25,6 @@ class Slack:
         self.client = WebClient(token=self.slack_token)
 
     def send_message(self, message: str, channel: str = "#phoenix-prod-errors"):
-        print(f"ENV: {self.env}")
         if self.env.lower() in ["local", "dev"]:
             print(f"{time.time()} Message would be sent: {message}")
         else:
