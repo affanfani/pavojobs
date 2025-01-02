@@ -9,20 +9,29 @@ logger = Logger(level=os.environ.get("ENV", "LOCAL"))
 
 async def application_status_voided():
     logger.info("Starting the process of setting application status to voided...")
+    slack_util = Slack()
+
     try:
         # Attempt to void the application
         response = await set_application_voided()
-        message: str = "Application status successfully set to voided."
+
+        # Check the response status code
         if response.status_code == 200:
+            message = "Application status successfully set to voided."
             logger.info(message)
 
             # Sending success message to Slack
-            slack_util = Slack()
             slack_util.send_message(message, "#rpa-job-alert")
+        else:
+            # Raise an exception for non-200 status codes
+            error_message = f"Unexpected status code: {response.status_code}, Response: {response.text}"
+            logger.error(error_message)
+            raise ValueError(error_message)
 
     except Exception as e:
         logger.error(f"Error occurred: {str(e)}")
-        slack_util = Slack()
+
+        # Sending error message to Slack
         slack_util.send_message(
             f"Error setting application status to voided: {str(e)}", "#rpa-job-alert"
         )
