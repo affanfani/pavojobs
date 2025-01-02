@@ -47,8 +47,10 @@ jobs:
             JOB_NAME="agile_rpa_job"
           elif [ "${{ github.event.inputs.reason }}" = "capital" ]; then
             JOB_NAME="capital_rpa_job"
+          elif [ "${{ github.event.inputs.reason }}" = "voided-application" ]; then
+            JOB_NAME="voided_application_rpa_job"
           else
-            echo "Error: JOB_NAME must be agile or capital in lowercase"
+            echo "Error: JOB_NAME must  - agile, capital or voided-application in lowercase"
             exit 1
           fi
           aws ecs run-task \
@@ -121,8 +123,10 @@ jobs:
             JOB_NAME="agile_rpa_job"
           elif [ "${{ github.event.inputs.reason }}" = "capital" ]; then
             JOB_NAME="capital_rpa_job"
+          elif [ "${{ github.event.inputs.reason }}" = "voided-application" ]; then
+            JOB_NAME="voided_application_rpa_job"
           else
-            echo "Error: JOB_NAME must be agile or capital in lowercase"
+            echo "Error: JOB_NAME must be agile, capital or voided-application in lowercase"
             exit 1
           fi
           aws ecs run-task \

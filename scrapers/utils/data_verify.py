@@ -66,3 +66,20 @@ async def application_payment_fee(quote_number, fee_data: dict):
     if "logs" in result:
         for log in result["logs"]:
             logger.info(f"{log}")
+
+
+async def set_application_voided():
+    url: str = "/rpa/application/status/voided"
+
+    pavo_api = PavoAPI()
+
+    response = pavo_api.make_request(method="POST", endpoint=url)
+
+    result = response.json()
+
+    # 'response' contains the log data under 'logs' key.
+    if "logs" in result:
+        for log in result["logs"]:
+            logger.info(f"{log}")
+
+    return response
