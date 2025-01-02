@@ -81,3 +81,5 @@ async def set_application_voided():
     if "logs" in result:
         for log in result["logs"]:
             logger.info(f"{log}")
+
+    return response
