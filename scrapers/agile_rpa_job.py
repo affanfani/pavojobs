@@ -38,7 +38,7 @@ def initialize_driver():
 
 @retry(max_retries=3, exception_to_check=WebDriverException)
 async def agile_scrapper():
-    logger.info("Statring Agile RPA...")
+    logger.info("Starting Agile RPA...")
 
     load_dotenv()
     # Get environment from env variable, default to 'dev'
