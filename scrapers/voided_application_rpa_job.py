@@ -11,13 +11,14 @@ async def application_status_voided():
     logger.info("Starting the process of setting application status to voided...")
     try:
         # Attempt to void the application
-        await set_application_voided()
+        response = await set_application_voided()
         message: str = "Application status successfully set to voided."
-        logger.info(message)
+        if response.status_code == 200:
+            logger.info(message)
 
-        # Sending success message to Slack
-        slack_util = Slack()
-        slack_util.send_message(message, "#rpa-job-alert")
+            # Sending success message to Slack
+            slack_util = Slack()
+            slack_util.send_message(message, "#rpa-job-alert")
 
     except Exception as e:
         logger.error(f"Error occurred: {str(e)}")
