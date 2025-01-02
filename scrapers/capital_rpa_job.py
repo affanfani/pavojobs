@@ -37,7 +37,7 @@ def initialize_driver():
 
 @retry(max_retries=3, exception_to_check=WebDriverException)
 async def scrap_data():
-    logger.info("Statring Capital RPA...")
+    logger.info("Starting Capital RPA...")
     # Get environment from env variable, default to 'dev'
     environment = os.getenv("ENVIRONMENT", "dev")
 
