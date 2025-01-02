@@ -179,8 +179,8 @@ async def agile_scrapper():
         header_texts = [header.text.strip() for header in headers]
         rows = table_quote.find_elements(By.XPATH, ".//tbody/tr")
 
-        print("header_texts", header_texts)
-        print("rows", rows)
+        logger.info(f"header_texts: {header_texts}")
+        logger.info(f"rows: {rows}")
 
         table_data = []
         quote_account_mapper = {}
@@ -188,18 +188,18 @@ async def agile_scrapper():
         for row in rows[:-3]:
             # Skip rows with class 'group'
             row_class = row.get_attribute("class")
-            print("row_class", row_class)
+            logger.info(f"row_class: {row_class}")
             if row_class == "group":
                 continue
 
             cells = row.find_elements(By.TAG_NAME, "td")
 
-            print("cells", cells)
+            logger.info(f"cells: {cells}")
             if cells:
                 row_data = {
                     header_texts[i]: cells[i].text.strip() for i in range(len(cells))
                 }
-                print("row_data", row_data)
+                logger.info("row_data: {row_data}")
                 account_number = row_data.get("Account\nNumber", "").strip()
                 quote_number = row_data.get("Quote", "").strip()
                 if account_number:
