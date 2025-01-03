@@ -29,7 +29,7 @@ permissions:
       
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     steps:
     - uses: actions/checkout@v4
     
@@ -100,7 +100,7 @@ jobs:
   deploy-staging:
     needs: build
     if: github.ref == 'refs/heads/develop'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     env:
       ECR_REGISTRY: 318108814388.dkr.ecr.us-east-1.amazonaws.com
     steps:
@@ -137,7 +137,7 @@ jobs:
   deploy-production:
     needs: build
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     env:
       ECR_REGISTRY: 090120836790.dkr.ecr.us-east-1.amazonaws.com
     steps:
