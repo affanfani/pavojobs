@@ -5,67 +5,56 @@ import os
 logger = Logger(level=os.environ.get("ENV", "LOCAL"))
 
 
-async def quote_data_verify(quote_number, account_number):
-    url: str = "/rpa/quote"
+async def rpa_account_details(provider_name, quote_number, account_number):
+    url: str = "/rpa/job/api"
     pavo_api = PavoAPI()
-    body_data = {"quote_number": quote_number, "account_number": account_number}
 
+    quote_data = {"quote_number": quote_number, "account_number": account_number}
+
+    body_data = {
+        "provider_name": provider_name,
+        "quote_data": quote_data,
+    }
     # Log before making the request
     logger.info(f"Verifying Quote number and Account number: {body_data}")
 
-    # Send the PATCH request
-    response = pavo_api.make_request(method="PATCH", endpoint=url, body_data=body_data)
-
-    result = response.json()
-
-    # 'response' contains the log data under 'logs' key.
-    if "logs" in result:
-        for log in result["logs"]:
-            logger.info(f"{log}")
-
-
-async def application_status_verify(quote_number, account_status):
-    url: str = "/rpa/application"
-    pavo_api = PavoAPI()
-
-    status: str
-    if account_status.strip().startswith("Overdue"):
-        status = account_status.split()[0]
-    elif account_status.strip().startswith("Intent To Cancel"):
-        status = account_status.split(".")[0]
-    else:
-        status = account_status
-
-    body_data = {"quote_number": quote_number, "account_status": status}
-    logger.info(f"verifing application status: {body_data}")
-
-    response = pavo_api.make_request(method="PATCH", endpoint=url, body_data=body_data)
-
-    result = response.json()
-
-    # 'response' contains the log data under 'logs' key.
-    if "logs" in result:
-        for log in result["logs"]:
-            logger.info(f"{log}")
-
-
-async def application_payment_fee(quote_number, fee_data: dict):
-    url: str = "/rpa/application/payment/fee"
-    pavo_api = PavoAPI()
-    body_data = {
-        "quote_number": quote_number,
-        "payment_request": fee_data,
-    }
-    logger.info(f"Application Payment fee data: {body_data}")
-
+    # send request to phoenix
     response = pavo_api.make_request(method="POST", endpoint=url, body_data=body_data)
 
     result = response.json()
 
-    # 'response' contains the log data under 'logs' key.
-    if "logs" in result:
-        for log in result["logs"]:
+    # HAndle accountnumber verificartions
+    if "account_number" in result:
+        application_status = result["account_number"]
+        logs = application_status.get("logs", [])
+
+        # Log individual logs
+        for log in logs:
             logger.info(f"{log}")
+
+    logger.info("--------> Account Number checked <--------")
+
+    # Handle application status logs
+    if "application_status" in result:
+        application_status = result["application_status"]
+        logs = application_status.get("logs", [])
+
+        # Log individual logs
+        for log in logs:
+            logger.info(f"{log}")
+
+    logger.info("--------> Application status checked <--------")
+
+    # Handle application payment fee logs
+    if "application_payment_fee" in result:
+        application_payment_fee = result["application_payment_fee"]
+        logs = application_payment_fee.get("logs", [])
+
+        # Log individual logs
+        for log in logs:
+            logger.info(f"{log}")
+
+    logger.info("--------> Application payment fee checked <--------")
 
 
 async def set_application_voided():
