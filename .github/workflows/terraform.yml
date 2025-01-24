@@ -21,7 +21,7 @@ permissions:
 jobs:
   terraform:
     name: 'Terraform'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
     environment: ${{ github.ref == 'refs/heads/main' && 'prod' || 'dev' }}
 
     defaults:
