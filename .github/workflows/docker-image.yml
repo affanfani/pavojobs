@@ -116,9 +116,9 @@ jobs:
         docker images
 
     - name: Configure AWS Credentials
-      uses: aws-actions/configure-aws-credentials@v2
+      uses: aws-actions/configure-aws-credentials@v4
       with:
-        role-to-assume: "arn:aws:iam::318108814388:role/github-actions-b17479cea1"
+        role-to-assume: ${{ github.ref == 'refs/heads/main' && 'arn:aws:iam::090120836790:role/github-actions-c6ac22180f' || 'arn:aws:iam::318108814388:role/github-actions-b17479cea1' }}
         aws-region: ${{ env.AWS_REGION }}
 
     - name: Login to Amazon ECR
@@ -155,7 +155,7 @@ jobs:
     - name: Configure AWS Credentials
       uses: aws-actions/configure-aws-credentials@v4
       with:
-        role-to-assume: "arn:aws:iam::090120836790:role/github-actions-c6ac22180f"
+        role-to-assume: ${{ github.ref == 'refs/heads/main' && 'arn:aws:iam::090120836790:role/github-actions-c6ac22180f' || 'arn:aws:iam::318108814388:role/github-actions-b17479cea1' }}
         aws-region: ${{ env.AWS_REGION }}
 
     - name: Login to Amazon ECR
