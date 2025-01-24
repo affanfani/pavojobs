@@ -12,15 +12,12 @@ from utils.ssm_parameter import get_ssm_parameter_value
 from utils.logging import Logger
 
 from utils.slack import Slack
-from utils.data_verify import (
-    quote_data_verify,
-    application_status_verify,
-    application_payment_fee,
-)
+from utils.data_verify import rpa_account_details
 from utils.retry_decorator import retry
 
 DRIVER_WAIT_TIME = 30
 logger = Logger(level=os.environ.get("ENV", "LOCAL"))
+provider_name = os.environ.get("CAPITAL_PROVIDER_NAME")
 
 
 def initialize_driver():
@@ -37,7 +34,7 @@ def initialize_driver():
 
 @retry(max_retries=3, exception_to_check=WebDriverException)
 async def scrap_data():
-    logger.info("Starting Capital RPA...")
+    logger.info(f"Starting {provider_name} RPA...")
     # Get environment from env variable, default to 'dev'
     environment = os.getenv("ENVIRONMENT", "dev")
 
@@ -170,7 +167,9 @@ async def scrap_data():
                     quote_account_mapper[account_number] = quote_number
 
                     # calling the routes.
-                    await quote_data_verify(quote_number, account_number)
+                    await rpa_account_details(
+                        provider_name, quote_number, account_number
+                    )
 
                 table_data.append(row_data)
 
@@ -178,213 +177,6 @@ async def scrap_data():
         logger.info(f"Quote and Account mapping: {quote_account_mapper}")
 
         # ####################### quote list ended #####################
-
-        # Repeat the same for the second report
-        driver.switch_to.default_content()
-        WebDriverWait(driver, DRIVER_WAIT_TIME).until(
-            EC.frame_to_be_available_and_switch_to_it(
-                (By.XPATH, "/html/frameset/frame[1]")
-            )
-        )
-        driver.find_element(By.ID, "lblReports").click()
-
-        driver.switch_to.default_content()
-        WebDriverWait(driver, DRIVER_WAIT_TIME).until(
-            EC.frame_to_be_available_and_switch_to_it(
-                (By.XPATH, "/html/frameset/frame[2]")
-            )
-        )
-
-        WebDriverWait(driver, DRIVER_WAIT_TIME).until(
-            EC.element_to_be_clickable(
-                (
-                    By.XPATH,
-                    "/html/body/div/form/div[5]/table/tbody/tr/td[2]/dl[1]/dd[1]/a",
-                )
-            )
-        ).click()
-
-        # Reapply the date range and submit for the second report
-        today = datetime.now()
-        one_month_ago = today - relativedelta(months=1)
-
-        start_date_value = one_month_ago.strftime("%m/%d/%Y")
-        end_date_value = today.strftime("%m/%d/%Y")
-
-        start_date = WebDriverWait(driver, DRIVER_WAIT_TIME).until(
-            EC.presence_of_element_located((By.ID, "DateRangeFilter_txtStartDate"))
-        )
-        start_date.clear()
-        start_date.send_keys(start_date_value)
-
-        end_date = driver.find_element(By.ID, "DateRangeFilter_txtEndDate")
-        end_date.clear()
-        end_date.send_keys(end_date_value)
-
-        driver.find_element(By.ID, "btnGo").click()
-
-        # Extract the second report's table
-        try:
-            table_account = WebDriverWait(driver, DRIVER_WAIT_TIME).until(
-                EC.presence_of_element_located(
-                    (By.XPATH, "/html/body/div[1]/form/div[6]/table[2]")
-                )
-            )
-        except Exception:
-            table_account = WebDriverWait(driver, DRIVER_WAIT_TIME).until(
-                EC.presence_of_element_located(
-                    (By.XPATH, "/html/body/div[1]/form/div[6]/table")
-                )
-            )
-        headers = table_account.find_elements(By.XPATH, ".//thead/tr/td")
-        header_texts = [header.text.strip() for header in headers]
-
-        rows = table_account.find_elements(By.XPATH, ".//tbody/tr")
-        table_data = []
-        current_account_number = None
-
-        for row in rows:
-            cells = row.find_elements(By.TAG_NAME, "td")
-            row_text = row.text.strip()
-
-            # Detect rows containing account information
-            if "Account:" in row_text:
-                current_account_number = row_text.split("Account:")[-1].strip()
-                continue
-
-            # Extract data only if there's a valid account number
-            if current_account_number and cells:
-                row_text = row.text.strip()
-                if "Account Status:" in row_text:
-                    for cell in cells:
-                        cell_text = cell.text.strip()
-                        if "As of Now:" in cell_text:
-                            account_status = cell_text.split("As of Now:")[1].strip()
-                            current_quote_number = quote_account_mapper.get(
-                                current_account_number
-                            )
-                            await application_status_verify(
-                                current_quote_number, account_status
-                            )
-                            table_data.append(
-                                {
-                                    "As of Now": account_status,
-                                    "Quote number": current_quote_number,
-                                    "Account number": current_account_number,
-                                }
-                            )
-
-        logger.info(f"Extracted Data: {table_data}")
-
-        # move to default window.
-        driver.switch_to.default_content()
-
-        # #######################  account status ended #####################
-
-        account_numbers = list(quote_account_mapper.keys())
-        # check we have account numbers in the list .
-        if account_numbers:
-            # Switch to first frame and click Accounts
-            WebDriverWait(driver, DRIVER_WAIT_TIME).until(
-                EC.frame_to_be_available_and_switch_to_it(
-                    (By.XPATH, "/html/frameset/frame[1]")
-                )
-            )
-
-            # Moving to the reports tab.
-            WebDriverWait(driver, DRIVER_WAIT_TIME).until(
-                EC.presence_of_element_located((By.ID, "lblAccounts"))
-            ).click()
-
-            # move to default window.
-            driver.switch_to.default_content()
-
-            # move to the body frame
-            WebDriverWait(driver, DRIVER_WAIT_TIME).until(
-                EC.frame_to_be_available_and_switch_to_it(
-                    (By.XPATH, "/html/frameset/frame[2]")
-                )
-            )
-            # iterate  the account number list.
-            for account in account_numbers:
-                # List of Accocunt Number
-                account_input = WebDriverWait(driver, DRIVER_WAIT_TIME).until(
-                    EC.presence_of_element_located(
-                        (
-                            By.XPATH,
-                            "/html/body/div/form/table/tbody/tr/td[1]/table/tbody/tr/td[1]/div/table/tbody/tr[2]/td[2]/input",
-                        )
-                    )
-                )
-                account_input.send_keys(f"{account}")
-
-                # click the find account.
-                WebDriverWait(driver, DRIVER_WAIT_TIME).until(
-                    EC.presence_of_element_located((By.ID, "fndAccountSearch_btnFind"))
-                ).click()
-
-                # Move to the account records and locate the required element.
-                next_payment_due_date_element = WebDriverWait(
-                    driver, DRIVER_WAIT_TIME
-                ).until(
-                    EC.presence_of_element_located(
-                        (
-                            By.ID,
-                            "lblNextPaymentDueDate",
-                        )
-                    )
-                )
-
-                # Unpaid late fee
-                unipaid_late_fee_element = WebDriverWait(
-                    driver, DRIVER_WAIT_TIME
-                ).until(
-                    EC.presence_of_element_located(
-                        (
-                            By.ID,
-                            "lblUnpaidLateFees",
-                        )
-                    )
-                )
-
-                # unpaid cancel fee
-                unipaid_late_fee_element = WebDriverWait(
-                    driver, DRIVER_WAIT_TIME
-                ).until(
-                    EC.presence_of_element_located(
-                        (
-                            By.ID,
-                            "lblUnpaidCancelFees",
-                        )
-                    )
-                )
-
-                # Extract the text value from the element.
-                next_payment_due_date = next_payment_due_date_element.text
-                unipaid_late_fee = unipaid_late_fee_element.text
-                unipaid_cancel_fee = unipaid_late_fee_element.text
-                current_quote_number = quote_account_mapper.get(account)
-
-                # Create a dictionary with the extracted data.
-                data = {
-                    "Next Due Date": datetime.strptime(
-                        next_payment_due_date, "%m/%d/%Y"
-                    ).isoformat(),
-                    "Late fees": unipaid_late_fee.replace("$", "")
-                    .replace(",", "")
-                    .strip(),
-                    "Cancel Fees": unipaid_cancel_fee.replace("$", "")
-                    .replace(",", "")
-                    .strip(),
-                }
-                await application_payment_fee(current_quote_number, data)
-
-                logger.info(f"data: {data}")
-
-            # move to default window.
-            driver.switch_to.default_content()
-
-            logger.info("Application payment fee data extracted successfully.")
 
     except Exception as e:
         error_message = f"""
