@@ -152,6 +152,8 @@ jobs:
         aws-region: ${{ env.AWS_REGION }}
 
     - name: Login to Amazon ECR
+      env:
+        ECR_REGISTRY: ${{ github.ref == 'refs/heads/main' && '090120836790.dkr.ecr.us-east-1.amazonaws.com' || '318108814388.dkr.ecr.us-east-1.amazonaws.com' }}
       run: aws ecr get-login-password --region ${{ env.AWS_REGION }} | docker login --username AWS --password-stdin ${{ env.ECR_REGISTRY }}
 
     - name: Tag and Push to Amazon ECR
