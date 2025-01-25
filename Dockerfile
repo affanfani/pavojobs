@@ -52,5 +52,6 @@ COPY scrapers scrapers
 COPY entrypoint.sh .
 
 RUN chmod +x entrypoint.sh
-# Set the entrypoint to the entrypoint.sh script
+
+# Set the entrypoint to the entrypoint.sh script in the docker container
 ENTRYPOINT ["./entrypoint.sh"]
