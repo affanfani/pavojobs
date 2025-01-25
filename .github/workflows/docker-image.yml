@@ -126,7 +126,7 @@ jobs:
 
     - name: Tag and Push to Amazon ECR
       run: |
-        echo "Tagging image for ECR..."
+        echo "Tagging image for ECR repo..."
         docker tag ${{ env.DEV_ECR_REPOSITORY }}:latest ${{ env.ECR_REGISTRY }}/${{ env.DEV_ECR_REPOSITORY }}:latest
         docker tag ${{ env.DEV_ECR_REPOSITORY }}:latest ${{ env.ECR_REGISTRY }}/${{ env.DEV_ECR_REPOSITORY }}:${{ env.IMAGE_TAG }}
         
