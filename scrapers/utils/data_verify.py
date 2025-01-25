@@ -72,3 +72,20 @@ async def set_application_voided():
             logger.info(f"{log}")
 
     return response
+
+
+async def set_application_payment_statuses():
+    url: str = "/rpa/job/payment/status"
+
+    pavo_api = PavoAPI()
+
+    response = pavo_api.make_request(method="PATCH", endpoint=url)
+
+    result = response.json()
+
+    # 'response' contains the log data under 'logs' key.
+    if "logs" in result:
+        for log in result["logs"]:
+            logger.info(f"{log}")
+
+    return response
