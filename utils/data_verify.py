@@ -5,6 +5,17 @@ import os
 logger = Logger(level=os.environ.get("ENV", "LOCAL"))
 
 
+async def get_accounts():
+    url: str = "/rpa/accounts"
+
+    pavo_api = PavoAPI()
+
+    response = pavo_api.make_request(method="GET", endpoint=url)
+
+    result = response.json()
+
+    return response
+
 async def rpa_account_details(provider_name, quote_number, account_number):
     url: str = "/rpa/job/api"
     pavo_api = PavoAPI()
