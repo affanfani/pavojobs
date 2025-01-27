@@ -11,6 +11,7 @@ async def application_status_voided():
     logger.info("Starting the process of setting application status to voided...")
     slack_util = Slack()
 
+    '''
     try:
         # Attempt to void the application
         response = await set_application_voided()
@@ -36,6 +37,7 @@ async def application_status_voided():
             f"Error setting application status to voided: {str(e)}", "#rpa-job-alert"
         )
         raise
+    '''
 
 
 if __name__ == "__main__":

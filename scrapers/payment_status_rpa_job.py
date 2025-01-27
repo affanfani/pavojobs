@@ -11,6 +11,7 @@ async def application_status_voided():
     logger.info("Starting job fro application payments Statuses...")
     slack_util = Slack()
 
+    '''
     try:
         # Attempt to void the application
         response = await set_application_payment_statuses()
@@ -36,6 +37,7 @@ async def application_status_voided():
             f"Error setting application Payments statuses: {str(e)}", "#rpa-job-alert"
         )
         raise
+    '''
 
 
 if __name__ == "__main__":
