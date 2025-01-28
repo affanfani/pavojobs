@@ -21,14 +21,14 @@ async def get_accounts():
 
     return result
 
-async def rpa_account_details(provider_name, quote_number, account_number):
+async def rpa_account_details(provider_uid, account_number):
     url: str = "/rpa/job/api"
     pavo_api = PavoAPI()
 
-    quote_data = {"quote_number": quote_number, "account_number": account_number}
+    quote_data = { "account_number": account_number}
 
     body_data = {
-        "provider_name": provider_name,
+        "provider_uid": provider_uid,
         "quote_data": quote_data,
     }
     # Log before making the request
