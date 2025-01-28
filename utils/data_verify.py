@@ -19,7 +19,7 @@ async def get_accounts():
     result = response.json()
     print("get_accounts: result: ", result)
 
-    return response
+    return result
 
 async def rpa_account_details(provider_name, quote_number, account_number):
     url: str = "/rpa/job/api"
