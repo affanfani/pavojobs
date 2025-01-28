@@ -8,17 +8,17 @@ logger = Logger(level=os.environ.get("ENV", "LOCAL"))
 
 
 async def check_account_data():
-    logger.info("Starting the process of checking the account data ...")
+    print("Starting the process of checking the account data ...")
     slack_util = Slack()
 
     # First we need to get all the active account numbers
     account_response = await get_accounts()
 
-    logger.info("Account response", account_response)
+    print("Account response", account_response)
 
     # Then we loop through the account numbers and check the account data
     for account_number in account_response:
-        logger.info(f"Checking account data for account number: {account_number}")
+        print(f"Checking account data for account number: {account_number}")
         response = await rpa_account_details(account_number["provider"], account_number)
 
 if __name__ == "__main__":
