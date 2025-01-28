@@ -14,10 +14,11 @@ async def check_account_data():
     # First we need to get all the active account numbers
     account_response = await get_accounts()
 
-    print(account_response)
+    logger.info("Account response", account_response)
 
     # Then we loop through the account numbers and check the account data
     for account_number in account_response:
+        logger.info(f"Checking account data for account number: {account_number}")
         response = await rpa_account_details(account_number["provider"], account_number)
 
 if __name__ == "__main__":
