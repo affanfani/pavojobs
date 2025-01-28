@@ -4,7 +4,7 @@ resource "aws_cloudwatch_event_rule" "voided_application_rpa_job" {
   description = "Schedule for Voided Application RPA JOb at 3AM EST everyday"
   # 8AM UTC = 3AM EST everyday
   schedule_expression = "cron(0 8 * * ? *)"
-  state               = "ENABLED"
+  state               = "DISABLED"
 
   tags = {
     Environment = var.environment

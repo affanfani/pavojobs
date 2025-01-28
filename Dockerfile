@@ -56,4 +56,5 @@ COPY entrypoint.sh .
 
 RUN chmod +x entrypoint.sh
 
+# This is the script that will be run when the container is started
 ENTRYPOINT ["./entrypoint.sh"]
