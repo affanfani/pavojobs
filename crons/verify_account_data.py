@@ -19,7 +19,7 @@ async def check_account_data():
     # Then we loop through the account numbers and check the account data
     for account_number in account_response:
         print(f"Checking account data for account number: {account_number}")
-        response = await rpa_account_details(account_number["providerUid"], account_number["accountNumber"])
+        response = await rpa_account_details(account_number["providerShortName"], account_number["accountNumber"])
 
 if __name__ == "__main__":
     try:
