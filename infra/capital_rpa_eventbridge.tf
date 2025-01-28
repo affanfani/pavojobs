@@ -4,7 +4,7 @@ resource "aws_cloudwatch_event_rule" "data_checking_job" {
   description = "Schedule for Capital RPA data checking job 3AM EST everyday"
   # 8AM UTC = 3AM EST everyday
   schedule_expression = "cron(0 8 * * ? *)"
-  state               = "ENABLED"
+  state               = "DISABLED"
 
   tags = {
     Environment = var.environment
