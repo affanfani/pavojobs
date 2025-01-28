@@ -10,14 +10,14 @@ async def get_accounts():
 
     pavo_api = PavoAPI()
 
-    logger.info("get_accounts: url: %s", url)
+    logger.info("get_accounts: url: ", url)
     
     response = pavo_api.make_request(method="GET", endpoint=url)
 
-    logger.info("get_accounts: response: %s", response)
+    logger.info("get_accounts: response: ", response)
     
     result = response.json()
-    logger.info("get_accounts: result: %s", result)
+    logger.info("get_accounts: result: ", result)
 
     return response
 
