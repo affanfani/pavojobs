@@ -47,7 +47,10 @@ WORKDIR /app
 COPY requirements.txt requirements.txt
 RUN pip install -r requirements.txt
 
+# Copy both scrapers and crons directories
 COPY scrapers scrapers
+COPY crons crons
+COPY utils utils
 
 COPY entrypoint.sh .
 
