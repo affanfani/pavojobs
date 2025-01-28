@@ -7,6 +7,9 @@
 Xvfb :99 -screen 0 1920x1080x24 > /dev/null 2>&1 &
 export DISPLAY=:99
 
+# Add the current directory to PYTHONPATH
+export PYTHONPATH="${PYTHONPATH}:/app"
+
 # Check if a parameter was provided
 if [ -z "$1" ]; then
   echo "Error: No script specified. Please provide the name of the script."
