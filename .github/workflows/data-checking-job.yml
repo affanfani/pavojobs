@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       reason:
-        description: '[Required] JOB_NAME - example: agile, capital, voided-application or payment-status'
+        description: '[Required] JOB_NAME - example: agile, capital, voided-application, payment-status or verify-account'
         required: true
 
 permissions:
@@ -51,8 +51,10 @@ jobs:
             JOB_NAME="voided_application_rpa_job"
           elif [ "${{ github.event.inputs.reason }}" = "payment-status" ]; then
             JOB_NAME="payment_status_rpa_job"
+          elif [ "${{ github.event.inputs.reason }}" = "verify-account" ]; then
+            JOB_NAME="verify_account_data"
           else
-            echo "Error: JOB_NAME must be agile, capital, voided-application or payment-status in lowercase"
+            echo "Error: JOB_NAME must be agile, capital, voided-application, payment-status or verify-account in lowercase"
             exit 1
           fi
           aws ecs run-task \
@@ -63,7 +65,6 @@ jobs:
             --overrides "{\"containerOverrides\": [{\"name\": \"dev-data_checking_job\", \"command\": [\"${JOB_NAME}\"]}]}" \
             --region us-east-1 \
             --output text
-
 
       - name: Wait for ECS Task to Start (Staging)
         if: github.ref == 'refs/heads/develop'
@@ -129,8 +130,10 @@ jobs:
             JOB_NAME="voided_application_rpa_job"
           elif [ "${{ github.event.inputs.reason }}" = "payment-status" ]; then
             JOB_NAME="payment_status_rpa_job"
+          elif [ "${{ github.event.inputs.reason }}" = "verify-account" ]; then
+            JOB_NAME="verify_account_data"
           else
-            echo "Error: JOB_NAME must be agile, capital, voided-application or payment-status in lowercase"
+            echo "Error: JOB_NAME must be agile, capital, voided-application, payment-status or verify-account in lowercase"
             exit 1
           fi
           aws ecs run-task \

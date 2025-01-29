@@ -18,6 +18,9 @@ class PavoAPI:
             self.api_url = os.environ.get("PAVO_API_URL")
             self.api_token = os.environ.get("PAVO_API_TOKEN")
 
+        print("API URL: ", self.api_url)
+        print("API TOKEN: ", self.api_token)
+
     def make_request(self, method: str, endpoint: str, body_data: dict = None):
         url = self.api_url + "/api/v1" + endpoint
         headers = {"Authorization": f'Bearer {self.api_token}'}

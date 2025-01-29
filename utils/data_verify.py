@@ -5,18 +5,34 @@ import os
 logger = Logger(level=os.environ.get("ENV", "LOCAL"))
 
 
-async def rpa_account_details(provider_name, quote_number, account_number):
+async def get_accounts():
+    url: str = "/rpa/accounts"
+
+    pavo_api = PavoAPI()
+
+    print("get_accounts: url: ", url)
+    
+    response = pavo_api.make_request(method="GET", endpoint=url)
+
+    print("get_accounts: response: ", response)
+    
+    result = response.json()
+    print("get_accounts: result: ", result)
+
+    return result
+
+async def rpa_account_details(provider_short_name, account_number):
     url: str = "/rpa/job/api"
     pavo_api = PavoAPI()
 
-    quote_data = {"quote_number": quote_number, "account_number": account_number}
+    quote_data = { "account_number": account_number}
 
     body_data = {
-        "provider_name": provider_name,
+        "provider_name": provider_short_name,
         "quote_data": quote_data,
     }
     # Log before making the request
-    logger.info(f"Verifying Quote number and Account number: {body_data}")
+    logger.info(f"Verifying Account number: {body_data}")
 
     # send request to phoenix
     response = pavo_api.make_request(method="POST", endpoint=url, body_data=body_data)
