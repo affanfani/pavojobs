@@ -50,7 +50,7 @@ jobs:
           elif [ "${{ github.event.inputs.reason }}" = "voided-application" ]; then
             JOB_NAME="voided_application_rpa_job"
           elif [ "${{ github.event.inputs.reason }}" = "payment-status" ]; then
-            JOB_NAME="payment_status_rpa_job"
+            JOB_NAME="payment_status"
           elif [ "${{ github.event.inputs.reason }}" = "verify-account" ]; then
             JOB_NAME="verify_account_data"
           else
@@ -129,7 +129,7 @@ jobs:
           elif [ "${{ github.event.inputs.reason }}" = "voided-application" ]; then
             JOB_NAME="voided_application_rpa_job"
           elif [ "${{ github.event.inputs.reason }}" = "payment-status" ]; then
-            JOB_NAME="payment_status_rpa_job"
+            JOB_NAME="payment_status"
           elif [ "${{ github.event.inputs.reason }}" = "verify-account" ]; then
             JOB_NAME="verify_account_data"
           else
