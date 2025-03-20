@@ -4,7 +4,7 @@ resource "aws_cloudwatch_event_rule" "verify_account_data_job" {
   description = "Schedule for Account Data Verification Job at 3AM PST (11AM UTC) everyday"
   # 11AM UTC = 3AM PST everyday
   schedule_expression = "cron(0 11 * * ? *)"
-  state               = "ENABLED"
+  state               = "DISABLED"
 
   tags = {
     Environment = var.environment
@@ -39,4 +39,5 @@ resource "aws_cloudwatch_event_target" "verify_account_data_ecs_task" {
       }
     ]
   })
-} 
+}
+
