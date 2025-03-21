@@ -90,13 +90,19 @@ async def agile_scrapper():
             )
         )
 
+        logger.info("Switched to first frame.")
+
         # Moving to the reports tab.
         WebDriverWait(driver, DRIVER_WAIT_TIME).until(
             EC.presence_of_element_located((By.ID, "lblReports"))
         ).click()
 
+        logger.info("Clicked on Reports.")
+
         # move to default window.
         driver.switch_to.default_content()
+
+        logger.info("Switched to default window.")
 
         # move to the body frame
         WebDriverWait(driver, DRIVER_WAIT_TIME).until(
@@ -105,7 +111,9 @@ async def agile_scrapper():
             )
         )
 
-        # move to Qiote listing and click.
+        logger.info("Switched to body frame.")
+
+        # move to Quote listing and click.
         WebDriverWait(driver, DRIVER_WAIT_TIME).until(
             EC.presence_of_element_located(
                 (
@@ -114,6 +122,8 @@ async def agile_scrapper():
                 )
             )
         ).click()
+
+        logger.info("Clicked on Quote Listing.")
 
         # Get current date and one month ago for the date range
         today = datetime.now()
@@ -138,6 +148,8 @@ async def agile_scrapper():
         end_date.clear()
         end_date.send_keys(end_date_value)
 
+        logger.info(f"Date range set to {start_date_value} - {end_date_value}")
+
         # Set additional filters
         WebDriverWait(driver, DRIVER_WAIT_TIME).until(
             EC.presence_of_element_located(
@@ -151,12 +163,16 @@ async def agile_scrapper():
             )
         ).click()
 
+        logger.info("Additional filters set.")
+
         # Submit the form to generate the report
         WebDriverWait(driver, DRIVER_WAIT_TIME).until(
             EC.presence_of_element_located(
                 (By.ID, "ctl00_MainContent_btnGenerateReport")
             )
         ).click()
+
+        logger.info("Report generated.")
 
         # iterating the record in table.
         try:
@@ -168,7 +184,9 @@ async def agile_scrapper():
                     )
                 )
             )
+            logger.info("Table found.")
         except Exception:
+            logger.info("Table not found.")
             table_quote = WebDriverWait(driver, DRIVER_WAIT_TIME).until(
                 EC.presence_of_element_located(
                     (
@@ -177,6 +195,7 @@ async def agile_scrapper():
                     )
                 )
             )
+            logger.info("Exception Table found.")
 
         headers = table_quote.find_elements(By.XPATH, ".//thead/tr/td")
         header_texts = [header.text.strip() for header in headers]
