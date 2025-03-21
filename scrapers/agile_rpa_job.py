@@ -58,6 +58,10 @@ async def agile_scrapper():
         raise ValueError(
             "Missing URL, USERNAME, or PASSWORD. Check SSM parameters or environment variables For Agile Premium."
         )
+    
+    logger.info(f"URL: {url}")
+    logger.info(f"Username: {username}")
+    logger.info(f"Password: {password}")
 
     # Initialize WebDriver with options
     driver = initialize_driver()
