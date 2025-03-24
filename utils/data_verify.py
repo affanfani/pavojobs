@@ -21,6 +21,29 @@ async def get_accounts():
 
     return result
 
+async def rpa_quote_verify(provider_short_name, quote_number, account_number):
+    url: str = "/rpa/quote"
+    pavo_api = PavoAPI()
+
+    quote_data = { 
+        "quote_number": quote_number,
+        "account_number": account_number
+    }
+
+    body_data = {
+        "provider_name": provider_short_name,
+        "quote_data": quote_data,
+    }
+    # Log before making the request
+    logger.info(f"Verifying Quote: {body_data}")
+
+    # send request to phoenix
+    response = pavo_api.make_request(method="POST", endpoint=url, body_data=body_data)
+
+    result = response.json()
+
+    return result
+
 async def rpa_account_details(provider_short_name, account_number):
     url: str = "/rpa/job/api"
     pavo_api = PavoAPI()

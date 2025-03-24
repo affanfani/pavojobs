@@ -13,7 +13,7 @@ from utils.logging import Logger
 
 from utils.slack import Slack
 from utils.data_verify import (
-    rpa_account_details,
+    rpa_quote_verify,
 )
 from utils.retry_decorator import retry
 
@@ -224,7 +224,7 @@ async def agile_scrapper():
                 quote_number = row_data.get("Quote", "").strip()
                 if account_number:
                     quote_account_mapper[account_number] = quote_number
-                    await rpa_account_details(
+                    await rpa_quote_verify(
                         provider_name, quote_number, account_number
                     )
                 table_data.append(row_data)
