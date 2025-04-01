@@ -12,7 +12,7 @@ from utils.ssm_parameter import get_ssm_parameter_value
 from utils.logging import Logger
 
 from utils.slack import Slack
-from utils.data_verify import rpa_account_details
+from utils.data_verify import rpa_quote_verify
 from utils.retry_decorator import retry
 
 DRIVER_WAIT_TIME = 30
@@ -167,7 +167,7 @@ async def scrap_data():
                     quote_account_mapper[account_number] = quote_number
 
                     # calling the routes.
-                    await rpa_account_details(
+                    await rpa_quote_verify(
                         provider_name, quote_number, account_number
                     )
 
