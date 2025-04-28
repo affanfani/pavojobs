@@ -53,6 +53,8 @@ jobs:
             JOB_NAME="payment_status"
           elif [ "${{ github.event.inputs.reason }}" = "verify-account" ]; then
             JOB_NAME="verify_account_data"
+          elif [ "${{ github.event.inputs.reason }}" = "payment-records" ]; then
+            JOB_NAME="payment_records"
           else
             echo "Error: JOB_NAME must be agile, capital, voided-application, payment-status or verify-account in lowercase"
             exit 1
