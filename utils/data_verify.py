@@ -128,3 +128,22 @@ async def set_application_payment_statuses():
             logger.info(f"{log}")
 
     return response
+
+
+async def check_application_payment_records():
+    url: str = "/rpa/job/payment/records"
+    pavo_api = PavoAPI()
+
+    response = pavo_api.make_request(method="POST", endpoint=url)
+    result = response.json()
+
+    providers: list = ["AGILE", "CAPITAL", "STETSON"]
+
+    for provider in providers:
+        provider_data = result.get(provider)
+        if provider_data and "logs" in provider_data:
+            logger.info(f"--- Logs for {provider} ---")
+            for log in provider_data["logs"]:
+                logger.info(log)
+
+    return response
