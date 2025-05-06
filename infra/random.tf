@@ -2,7 +2,7 @@
 #------------------------------------------------------------------ 
 #  Generates Rnadom String                                          
 #------------------------------------------------------------------ 
-resource "random_id" "random_id" {                                  
-  byte_length = 5                                                   
-                                                                    
-}                                                                   
+resource "random_id" "random_id" {
+  byte_length = 5
+
+}
