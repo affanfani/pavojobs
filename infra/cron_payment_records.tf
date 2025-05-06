@@ -1,7 +1,7 @@
 # EventBridge rule
 resource "aws_cloudwatch_event_rule" "payemnt_records" {
-  name                = "${var.environment}-Payment-Status-${random_id.random_id.hex}"
-  description         = "Schedule for Payment Status Verification at 3AM EST (8AM UTC) everyday"
+  name        = "${var.environment}-Payment-records-${random_id.random_id.hex}"
+  description = "Schedule for Payment records Verification at 2AM UTC everyday"
   # 2 AM UTC
   schedule_expression = "cron(0 2 * * ? *)"
   state               = "ENABLED"
