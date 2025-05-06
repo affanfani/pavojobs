@@ -2,8 +2,8 @@
 resource "aws_cloudwatch_event_rule" "payemnt_records" {
   name        = "${var.environment}-Payment-records-${random_id.random_id.hex}"
   description = "Schedule for Payment records Verification at 2AM UTC everyday"
-  # 2 AM UTC
-  schedule_expression = "cron(0 2 * * ? *)"
+  # 11AM UTC = 3AM PST everyday
+  schedule_expression = "cron(0 8 * * ? *)"
   state               = "ENABLED"
 
   tags = {
