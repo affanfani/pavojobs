@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       reason:
-        description: '[Required] JOB_NAME - example: agile, capital, voided-application, payment-status or verify-account'
+        description: '[Required] JOB_NAME - example: agile, capital, voided-application, payment-status, verify-account, or payment-records'
         required: true
 
 permissions:
@@ -56,7 +56,7 @@ jobs:
           elif [ "${{ github.event.inputs.reason }}" = "payment-records" ]; then
             JOB_NAME="payment_records"
           else
-            echo "Error: JOB_NAME must be agile, capital, voided-application, payment-status or verify-account in lowercase"
+            echo "Error: JOB_NAME must be agile, capital, voided-application, payment-status, verify-account, or payment-records in lowercase"
             exit 1
           fi
           aws ecs run-task \
@@ -135,7 +135,7 @@ jobs:
           elif [ "${{ github.event.inputs.reason }}" = "verify-account" ]; then
             JOB_NAME="verify_account_data"
           else
-            echo "Error: JOB_NAME must be agile, capital, voided-application, payment-status or verify-account in lowercase"
+            echo "Error: JOB_NAME must be agile, capital, voided-application, payment-status, verify-account, or payment-records in lowercase"
             exit 1
           fi
           aws ecs run-task \
