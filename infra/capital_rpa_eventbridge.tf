@@ -1,9 +1,9 @@
 # EventBridge rule
 resource "aws_cloudwatch_event_rule" "data_checking_job" {
   name        = "${var.environment}-Capital-RPA-job-${random_id.random_id.hex}"
-  description = "Schedule for Capital RPA data checking job 3AM EST everyday"
-  # 8AM UTC = 3AM EST everyday
-  schedule_expression = "cron(0 8 * * ? *)"
+  description = "Schedule for Capital RPA Data Checking Job runs at 12AM, 9AM, and 5PM PST."
+  # 8AM, 17:00, and 1AM UTC = 12AM, 9AM, and 5PM PST
+  schedule_expression = "cron(0 1,8,17 * * ? *)"
   state               = "ENABLED"
 
   tags = {
