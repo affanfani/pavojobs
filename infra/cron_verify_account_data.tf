@@ -1,9 +1,9 @@
 # EventBridge rule
 resource "aws_cloudwatch_event_rule" "verify_account_data_job" {
   name        = "${var.environment}-Verify-Account-Data-job-${random_id.random_id.hex}"
-  description = "Schedule for Account Data Verification Job at 3AM PST (11AM UTC) everyday"
-  # 11AM UTC = 3AM PST everyday
-  schedule_expression = "cron(0 11 * * ? *)"
+  description = "Schedule for Account Data Verification Job to run every 2 hours"
+  # Run every 2 hours
+  schedule_expression = "cron(0 */2 * * ? *)"
   state               = "ENABLED"
 
   tags = {
