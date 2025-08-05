@@ -147,3 +147,47 @@ async def check_application_payment_records():
                 logger.info(log)
 
     return response
+
+
+async def check_applications_for_completion():
+    """Check which applications are eligible for completion without making changes"""
+    url: str = "/rpa/application/status/completed/check"
+    
+    pavo_api = PavoAPI()
+    
+    logger.info("Checking applications for completion eligibility (DRY RUN)")
+    
+    response = pavo_api.make_request(method="GET", endpoint=url)
+    
+    result = response.json()
+    
+    # Log processing details
+    if "logs" in result:
+        for log in result["logs"]:
+            logger.info(f"[DRY RUN] {log}")
+    
+    return response
+
+
+async def set_applications_completed():
+    """Actually update eligible applications to completed status"""
+    url: str = "/rpa/application/status/completed"
+    
+    pavo_api = PavoAPI()
+    
+    logger.info("Processing applications for completion")
+    
+    response = pavo_api.make_request(method="POST", endpoint=url)
+    
+    result = response.json()
+    
+    # Log processing details
+    if "logs" in result:
+        for log in result["logs"]:
+            logger.info(f"{log}")
+    
+    # Log summary
+    if "summary" in result:
+        logger.info(f"Completion Summary: {result['summary']}")
+    
+    return response
