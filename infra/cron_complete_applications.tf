@@ -39,7 +39,7 @@ resource "aws_cloudwatch_event_target" "complete_applications_ecs_task" {
         environment = [
           {
             name  = "DRY_RUN"
-            value = var.environment == "dev" ? "true" : "false"  # Default to dry run in dev
+            value = var.environment == "dev" ? "true" : "true"  # Default to dry run in dev and production at the start.
           }
         ]
       }
