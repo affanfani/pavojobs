@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       reason:
-        description: '[Required] JOB_NAME - example: agile, capital, voided-application, payment-status, verify-account, or payment-records'
+        description: '[Required] JOB_NAME - example: agile, capital, voided-application, payment-status, verify-account, payment-records, or firstlink-status-sync'
         required: true
 
 permissions:
@@ -55,8 +55,10 @@ jobs:
             JOB_NAME="verify_account_data"
           elif [ "${{ github.event.inputs.reason }}" = "payment-records" ]; then
             JOB_NAME="payment_records"
+          elif [ "${{ github.event.inputs.reason }}" = "firstlink-status-sync" ]; then
+            JOB_NAME="firstlink_status_sync"
           else
-            echo "Error: JOB_NAME must be agile, capital, voided-application, payment-status, verify-account, or payment-records in lowercase"
+            echo "Error: JOB_NAME must be agile, capital, voided-application, payment-status, verify-account, payment-records, or firstlink-status-sync in lowercase"
             exit 1
           fi
           aws ecs run-task \
@@ -134,8 +136,12 @@ jobs:
             JOB_NAME="payment_status"
           elif [ "${{ github.event.inputs.reason }}" = "verify-account" ]; then
             JOB_NAME="verify_account_data"
+          elif [ "${{ github.event.inputs.reason }}" = "payment-records" ]; then
+            JOB_NAME="payment_records"
+          elif [ "${{ github.event.inputs.reason }}" = "firstlink-status-sync" ]; then
+            JOB_NAME="firstlink_status_sync"
           else
-            echo "Error: JOB_NAME must be agile, capital, voided-application, payment-status, verify-account, or payment-records in lowercase"
+            echo "Error: JOB_NAME must be agile, capital, voided-application, payment-status, verify-account, payment-records, or firstlink-status-sync in lowercase"
             exit 1
           fi
           aws ecs run-task \
