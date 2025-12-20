@@ -156,3 +156,37 @@ resource "aws_ssm_parameter" "capital_password" {
     ignore_changes = [value]
   }
 }
+
+# FirstLink API parameters
+resource "aws_ssm_parameter" "firstlink_api_url" {
+  name        = "/${var.environment}/insurance_regulatory_jobs/firstlink/api-url"
+  description = "URL for the FirstLink API (getCustomerAccountInfo endpoint)"
+  type        = "SecureString"
+  value       = "dummy"
+
+  lifecycle {
+    ignore_changes = [value]
+  }
+}
+
+resource "aws_ssm_parameter" "firstlink_api_key" {
+  name        = "/${var.environment}/insurance_regulatory_jobs/firstlink/api-key"
+  description = "API key for FirstLink authentication"
+  type        = "SecureString"
+  value       = "dummy"
+
+  lifecycle {
+    ignore_changes = [value]
+  }
+}
+
+resource "aws_ssm_parameter" "firstlink_api_secret" {
+  name        = "/${var.environment}/insurance_regulatory_jobs/firstlink/api-secret"
+  description = "API secret for FirstLink authentication"
+  type        = "SecureString"
+  value       = "dummy"
+
+  lifecycle {
+    ignore_changes = [value]
+  }
+}
