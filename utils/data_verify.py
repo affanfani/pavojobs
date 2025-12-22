@@ -147,3 +147,20 @@ async def check_application_payment_records():
                 logger.info(log)
 
     return response
+
+
+async def rpa_sync_firstlink_application_statuses():
+    url: str = "/rpa/application/status/firstlink"
+
+    pavo_api = PavoAPI()
+
+    response = pavo_api.make_request(method="POST", endpoint=url)
+
+    result = response.json()
+
+    # 'response' contains the log data under 'logs' key.
+    if "logs" in result:
+        for log in result["logs"]:
+            logger.info(f"{log}")
+
+    return response
