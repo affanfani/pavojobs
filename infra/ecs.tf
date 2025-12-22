@@ -1,5 +1,6 @@
 module "ecs_cluster" {
   source = "terraform-aws-modules/ecs/aws//modules/cluster"
+  version = "5.9.3"
 
   cluster_name = "${var.environment}-insurance-regulatory-jobs-cluster"
 
