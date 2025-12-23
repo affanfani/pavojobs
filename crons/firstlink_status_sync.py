@@ -1,5 +1,3 @@
-#Script to test the dockerfile and entrypoint
-
 import os
 import sys
 import asyncio
