@@ -156,11 +156,8 @@ async def rpa_sync_firstlink_application_statuses():
 
     response = pavo_api.make_request(method="POST", endpoint=url)
 
-    result = response.json()
-
-    # 'response' contains the log data under 'logs' key.
-    if "logs" in result:
-        for log in result["logs"]:
-            logger.info(f"{log}")
+    logger.info(
+        f"FirstLink sync triggered successfully. Status={response.status_code}"
+    )
 
     return response
